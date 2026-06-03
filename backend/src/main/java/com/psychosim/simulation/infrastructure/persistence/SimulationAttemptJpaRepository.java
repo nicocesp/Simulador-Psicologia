@@ -13,6 +13,8 @@ public interface SimulationAttemptJpaRepository extends JpaRepository<Simulation
 
     List<SimulationAttemptEntity> findTop20ByOrderByStartedAtDesc();
 
+    List<SimulationAttemptEntity> findTop20ByStudent_IdInOrderByStartedAtDesc(List<Long> studentIds);
+
     long countByStatusIn(List<com.psychosim.simulation.domain.model.AttemptStatus> statuses);
 
     @Query("SELECT COUNT(a) FROM SimulationAttemptEntity a WHERE a.status IN ('COMPLETED', 'SAFE_EXITED') AND a.endedAt >= :since")
@@ -25,6 +27,8 @@ public interface SimulationAttemptJpaRepository extends JpaRepository<Simulation
 
     Optional<SimulationAttemptEntity> findFirstByStudent_IdAndCaseVersion_IdAndStatusOrderByStartedAtDesc(
             Long studentId, Long caseVersionId, com.psychosim.simulation.domain.model.AttemptStatus status);
+
+    Optional<SimulationAttemptEntity> findByIdAndStudent_IdIn(UUID id, List<Long> studentIds);
 
     List<SimulationAttemptEntity> findByStudent_IdAndCaseVersion_IdAndStatus(
             Long studentId, Long caseVersionId, com.psychosim.simulation.domain.model.AttemptStatus status);

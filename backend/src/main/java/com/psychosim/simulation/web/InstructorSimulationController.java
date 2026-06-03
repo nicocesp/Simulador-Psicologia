@@ -30,20 +30,25 @@ public class InstructorSimulationController {
 
     @GetMapping("/attempts/recent")
     @PreAuthorize("hasAnyRole('PROFESOR','ADMIN')")
-    public ResponseEntity<ApiResponse<List<RecentAttempt>>> recentAttempts() {
-        return ResponseEntity.ok(ApiResponse.ok(instructorSimulationService.recentAttempts()));
+    public ResponseEntity<ApiResponse<List<RecentAttempt>>> recentAttempts(
+            @AuthenticationPrincipal User instructor) {
+        return ResponseEntity.ok(ApiResponse.ok(instructorSimulationService.recentAttempts(instructor)));
     }
 
     @GetMapping("/attempts/{attemptId}/trace")
     @PreAuthorize("hasAnyRole('PROFESOR','ADMIN')")
-    public ResponseEntity<ApiResponse<AttemptTrace>> trace(@PathVariable UUID attemptId) {
-        return ResponseEntity.ok(ApiResponse.ok(instructorSimulationService.trace(attemptId)));
+    public ResponseEntity<ApiResponse<AttemptTrace>> trace(
+            @PathVariable UUID attemptId,
+            @AuthenticationPrincipal User instructor) {
+        return ResponseEntity.ok(ApiResponse.ok(instructorSimulationService.trace(attemptId, instructor)));
     }
 
     @GetMapping("/attempts/{attemptId}/rubric-evaluation")
     @PreAuthorize("hasAnyRole('PROFESOR','ADMIN')")
-    public ResponseEntity<ApiResponse<RubricEvaluationView>> rubric(@PathVariable UUID attemptId) {
-        return ResponseEntity.ok(ApiResponse.ok(instructorSimulationService.rubric(attemptId)));
+    public ResponseEntity<ApiResponse<RubricEvaluationView>> rubric(
+            @PathVariable UUID attemptId,
+            @AuthenticationPrincipal User instructor) {
+        return ResponseEntity.ok(ApiResponse.ok(instructorSimulationService.rubric(attemptId, instructor)));
     }
 
     @PostMapping("/attempts/{attemptId}/rubric-evaluation")

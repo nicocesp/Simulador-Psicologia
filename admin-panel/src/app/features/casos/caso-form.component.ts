@@ -23,8 +23,15 @@ import { CasoRequest } from '../../core/models/caso.model';
   template: `
     <div class="page-header">
       <h1 class="page-title">{{ esEdicion ? 'Editar' : 'Nuevo' }} caso psicosocial</h1>
-      <a class="psy-button psy-button--ghost" routerLink="/casos">Volver</a>
+      <a class="psy-button psy-button--ghost" routerLink="/portal/casos">Volver</a>
     </div>
+
+    @if (error()) {
+      <p class="state-message state-message--error" role="alert">{{ error() }}</p>
+    }
+    @if (message()) {
+      <p class="state-message" role="status">{{ message() }}</p>
+    }
 
     <mat-stepper [linear]="true" #stepper>
       <!-- Paso 1: Datos generales -->
@@ -147,6 +154,8 @@ import { CasoRequest } from '../../core/models/caso.model';
     .escenario-block, .escenario-section { border: 1px solid var(--siep-border); border-radius: 12px; padding: 16px; margin-bottom: 16px; background: var(--siep-surface); }
     .pregunta-block { border-left: 3px solid var(--siep-blue-soft); padding-left: 16px; margin: 12px 0; }
     .opcion-block { background: var(--siep-bg); border-radius: 8px; padding: 12px; margin: 8px 0; }
+    .state-message { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; color: var(--psy-green-deep); background: rgba(66, 141, 101, .1); font-weight: 700; }
+    .state-message--error { color: #8f2f3d; background: rgba(143, 47, 61, .1); }
     @media (max-width: 560px) {
       .page-header, .step-actions { display: grid; }
       .page-header .psy-button, .step-actions .psy-button { width: 100%; }
@@ -162,6 +171,8 @@ export class CasoFormComponent implements OnInit {
   esEdicion = false;
   casoId: number | null = null;
   saving = signal(false);
+  error = signal('');
+  message = signal('');
 
   paso1 = this.fb.group({
     titulo: ['', Validators.required],
@@ -181,13 +192,16 @@ export class CasoFormComponent implements OnInit {
     if (id) {
       this.esEdicion = true;
       this.casoId = +id;
-      this.casoService.obtener(this.casoId).subscribe(caso => {
-        this.paso1.patchValue(caso);
-        caso.escenarios?.forEach(e => {
-          const escGroup = this.crearEscenarioGroup();
-          escGroup.patchValue(e);
-          this.escenarios.push(escGroup);
-        });
+      this.casoService.obtener(this.casoId).subscribe({
+        next: caso => {
+          this.paso1.patchValue(caso);
+          caso.escenarios?.forEach(e => {
+            const escGroup = this.crearEscenarioGroup();
+            escGroup.patchValue(e);
+            this.escenarios.push(escGroup);
+          });
+        },
+        error: () => this.error.set('No fue posible cargar la información.')
       });
     } else {
       this.agregarEscenario();
@@ -225,7 +239,14 @@ export class CasoFormComponent implements OnInit {
   }
 
   guardar() {
+    if (this.paso1.invalid) {
+      this.paso1.markAllAsTouched();
+      this.error.set('Revisa los campos obligatorios.');
+      return;
+    }
     this.saving.set(true);
+    this.error.set('');
+    this.message.set('');
     const req: CasoRequest = {
       ...this.paso1.value as { titulo: string; descripcion: string; contextoNarrativo: string },
       escenarios: this.escenarios.value
@@ -235,8 +256,14 @@ export class CasoFormComponent implements OnInit {
       : this.casoService.crear(req);
 
     op.subscribe({
-      next: () => this.router.navigate(['/casos']),
-      error: () => this.saving.set(false)
+      next: () => {
+        this.message.set('La información se guardó correctamente.');
+        this.router.navigate(['/portal/casos']);
+      },
+      error: () => {
+        this.error.set('No fue posible guardar los cambios.');
+        this.saving.set(false);
+      }
     });
   }
 }

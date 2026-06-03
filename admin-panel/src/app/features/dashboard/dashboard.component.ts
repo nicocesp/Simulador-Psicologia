@@ -8,302 +8,36 @@ import { ReporteService } from '../../core/api/reporte.service';
 import { APP_BRAND } from '../../core/config/brand.config';
 import { Dashboard } from '../../core/models/sesion.model';
 
+interface DashboardMetric {
+  icon: string;
+  value: string;
+  label: string;
+  status: string;
+  badgeClass: 'green' | 'purple' | 'blue' | 'orange' | 'neutral';
+}
+
+interface LearningGap {
+  titulo: string;
+  texto: string;
+  estado: string;
+  icon: string;
+  color: 'green' | 'purple' | 'orange' | 'blue';
+}
+
+interface TrainingResume {
+  caso: string;
+  rol: string;
+  ultimaAccion: string;
+  progreso: number;
+  estado: string;
+}
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [CommonModule, RouterLink, MatChipsModule, MatIconModule, MatTableModule],
-  template: `
-    <section class="dashboard-page psy-reveal">
-      <div class="dashboard-heading">
-        <div>
-          <p class="psy-eyebrow">Seguimiento formativo</p>
-          <h2>Bienvenido a {{ brand.shortName }}</h2>
-          <p>{{ brand.fullName }}. Trazabilidad de decisiones, simulaciones activas y evaluación por rúbricas.</p>
-        </div>
-        @if (error()) {
-          <div class="status-pill">
-            <mat-icon>info</mat-icon>
-            API no disponible
-          </div>
-        } @else {
-          <a class="psy-button psy-button--primary" routerLink="/portal/simulador">
-            <mat-icon>play_circle</mat-icon>
-            Simulaciones activas
-          </a>
-        }
-      </div>
-
-      <div class="metric-grid">
-        @for (metric of metrics(); track metric.label) {
-          <article class="metric-card liquid-glass">
-            <div class="metric-icon">
-              <mat-icon>{{ metric.icon }}</mat-icon>
-            </div>
-            @if (loading()) {
-              <div class="psy-skeleton skeleton-value"></div>
-              <div class="psy-skeleton skeleton-label"></div>
-            } @else {
-              <strong>{{ metric.value }}</strong>
-              <span>{{ metric.label }}</span>
-            }
-          </article>
-        }
-      </div>
-
-      @if (error()) {
-        <aside class="error-panel liquid-glass" role="status">
-          <mat-icon>cloud_off</mat-icon>
-          <div>
-            <strong>No fue posible cargar datos del backend.</strong>
-            <p>El diseño del portal permanece disponible; las métricas se actualizarán al conectar la API.</p>
-          </div>
-        </aside>
-      }
-
-      <div class="dashboard-grid">
-        <article class="panel liquid-glass">
-          <div class="panel-heading">
-            <div>
-              <p class="psy-eyebrow">Últimas sesiones</p>
-              <h3>Intentos recientes</h3>
-            </div>
-            <span class="psy-chip">Trazabilidad</span>
-          </div>
-
-          @if (loading()) {
-            <div class="table-skeleton">
-              <div class="psy-skeleton"></div>
-              <div class="psy-skeleton"></div>
-              <div class="psy-skeleton"></div>
-            </div>
-          } @else if (rows().length) {
-            <table mat-table [dataSource]="rows()" class="full-width">
-              <ng-container matColumnDef="caso">
-                <th mat-header-cell *matHeaderCellDef>Caso</th>
-                <td mat-cell *matCellDef="let s">{{ s.casoTitulo }}</td>
-              </ng-container>
-              <ng-container matColumnDef="estudiante">
-                <th mat-header-cell *matHeaderCellDef>Estudiante</th>
-                <td mat-cell *matCellDef="let s">{{ s.estudiante }}</td>
-              </ng-container>
-              <ng-container matColumnDef="puntaje">
-                <th mat-header-cell *matHeaderCellDef>Puntaje</th>
-                <td mat-cell *matCellDef="let s" class="psy-mono">{{ s.puntaje }}</td>
-              </ng-container>
-              <ng-container matColumnDef="estado">
-                <th mat-header-cell *matHeaderCellDef>Estado</th>
-                <td mat-cell *matCellDef="let s">
-                  <mat-chip [color]="s.completado ? 'primary' : 'warn'" highlighted>
-                    {{ s.completado ? 'Completado' : 'En progreso' }}
-                  </mat-chip>
-                </td>
-              </ng-container>
-              <tr mat-header-row *matHeaderRowDef="cols"></tr>
-              <tr mat-row *matRowDef="let row; columns: cols;"></tr>
-            </table>
-          } @else {
-            <div class="empty-state">
-              <mat-icon>pending_actions</mat-icon>
-              <strong>Sin sesiones recientes</strong>
-              <span>Los intentos aparecerán aquí cuando los estudiantes completen simulaciones.</span>
-            </div>
-          }
-        </article>
-
-        <aside class="panel insight-panel liquid-glass">
-          <p class="psy-eyebrow">Brechas de aprendizaje</p>
-          <h3>Lectura docente</h3>
-          <p>
-            Esta vista evolucionará hacia métricas por competencias, opciones falladas, decisiones prohibidas y mejora
-            pre/post intervención.
-          </p>
-          <div class="insight-list">
-            <span><mat-icon>psychology</mat-icon> PAP y contención</span>
-            <span><mat-icon>forum</mat-icon> Comunicación ética</span>
-            <span><mat-icon>shield</mat-icon> Rutas de protección</span>
-          </div>
-        </aside>
-      </div>
-    </section>
-  `,
-  styles: [`
-    .dashboard-page {
-      display: grid;
-      gap: 22px;
-    }
-    .dashboard-heading {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 18px;
-      padding: 8px 4px 0;
-    }
-    .dashboard-heading h2 {
-      margin: 0;
-      font-family: 'Poppins', system-ui, sans-serif;
-      font-size: clamp(2.2rem, 4vw, 3.4rem);
-      line-height: 1;
-      letter-spacing: 0;
-    }
-    .dashboard-heading p:not(.psy-eyebrow) {
-      max-width: 680px;
-      margin: 10px 0 0;
-      color: var(--psy-muted);
-      line-height: 1.55;
-    }
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 42px;
-      padding: 0 14px;
-      border-radius: 999px;
-      color: var(--psy-teal-deep);
-      background: rgba(79,163,165,.1);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .metric-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .metric-card {
-      min-height: 150px;
-      display: grid;
-      align-content: space-between;
-      padding: 20px;
-      border-radius: 18px;
-    }
-    .metric-icon {
-      display: grid;
-      place-items: center;
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      color: var(--psy-blue-deep);
-      background: rgba(79,124,172,.12);
-    }
-    .metric-card strong {
-      color: var(--psy-blue-deep);
-      font-size: clamp(2rem, 5vw, 3rem);
-      line-height: 1;
-    }
-    .metric-card span {
-      color: var(--psy-muted);
-      font-weight: 600;
-    }
-    .skeleton-value {
-      width: 120px;
-      height: 42px;
-      margin-top: 22px;
-    }
-    .skeleton-label {
-      width: 70%;
-      height: 18px;
-    }
-    .error-panel {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      padding: 16px 18px;
-      border-radius: 16px;
-      color: var(--psy-ink);
-    }
-    .error-panel mat-icon {
-      color: var(--psy-teal-deep);
-    }
-    .error-panel strong,
-    .error-panel p {
-      margin: 0;
-    }
-    .error-panel p {
-      margin-top: 4px;
-      color: var(--psy-muted);
-    }
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
-      gap: 16px;
-    }
-    .panel {
-      padding: 22px;
-      border-radius: 18px;
-      overflow: hidden;
-    }
-    .panel-heading {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      align-items: flex-start;
-      margin-bottom: 16px;
-    }
-    .panel h3 {
-      margin: 0;
-      font-size: 1.22rem;
-    }
-    .full-width {
-      width: 100%;
-      background: transparent;
-    }
-    .table-skeleton {
-      display: grid;
-      gap: 12px;
-    }
-    .table-skeleton .psy-skeleton {
-      height: 44px;
-    }
-    .empty-state {
-      min-height: 220px;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      color: var(--psy-muted);
-      gap: 8px;
-    }
-    .empty-state mat-icon {
-      color: var(--psy-lavender);
-      font-size: 34px;
-      width: 34px;
-      height: 34px;
-    }
-    .empty-state strong {
-      color: var(--psy-ink);
-      font-size: 1.1rem;
-    }
-    .insight-panel p:not(.psy-eyebrow) {
-      color: var(--psy-muted);
-      line-height: 1.62;
-    }
-    .insight-list {
-      display: grid;
-      gap: 10px;
-      margin-top: 20px;
-    }
-    .insight-list span {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 46px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(255,255,255,.52);
-      font-weight: 700;
-    }
-    .insight-list mat-icon {
-      color: var(--psy-green-deep);
-    }
-    @media (max-width: 980px) {
-      .metric-grid,
-      .dashboard-grid {
-        grid-template-columns: 1fr;
-      }
-      .dashboard-heading {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-    }
-  `]
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit {
   readonly brand = APP_BRAND;
@@ -312,7 +46,8 @@ export class DashboardComponent implements OnInit {
   readonly dashboard = signal<Dashboard | null>(null);
   readonly loading = signal(true);
   readonly error = signal(false);
-  readonly cols = ['caso', 'estudiante', 'puntaje', 'estado'];
+  readonly cols = ['caso', 'estudiante', 'puntaje', 'estado', 'accion'];
+  readonly progressSegments = Array.from({ length: 10 });
 
   ngOnInit() {
     this.reporteService.getDashboard().subscribe({
@@ -327,30 +62,190 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  metrics() {
+  hasData(): boolean {
+    return !!this.dashboard() && !this.error();
+  }
+
+  continuarEntrenamiento(): TrainingResume | null {
     const data = this.dashboard();
+    const active = data?.intentosRecientes?.find(
+      item => item.estado === 'EN_PROGRESO' || item.estado === 'IN_PROGRESS'
+    );
+    if (!active) return null;
+    return {
+      caso: active.casoTitulo,
+      rol: 'Psicólogo social en formación',
+      ultimaAccion: 'Simulación en curso',
+      progreso: active.puntaje && active.puntaje > 0 ? Math.min(100, active.puntaje) : 0,
+      estado: 'En curso'
+    };
+  }
+
+  metrics(): DashboardMetric[] {
+    const data = this.dashboard();
+    if (!data) {
+      return [
+        { icon: 'play_circle', value: 'Pendiente', label: 'Simulaciones activas', status: 'Sin datos suficientes', badgeClass: 'neutral' },
+        { icon: 'account_tree', value: 'Pendiente', label: 'Casos asignados', status: 'Sin datos suficientes', badgeClass: 'neutral' },
+        { icon: 'analytics', value: 'Pendiente', label: 'Promedio formativo', status: 'Sin datos suficientes', badgeClass: 'neutral' },
+        { icon: 'warning_amber', value: 'En revisión', label: 'Decisiones críticas', status: 'Sin datos suficientes', badgeClass: 'orange' }
+      ];
+    }
+
+    const promedioRaw = data.puntajePromedioSimulacion ?? data.puntajePromedioGlobal;
+    const promedio =
+      promedioRaw && promedioRaw > 0 ? String(Math.round(promedioRaw)) : 'Pendiente';
+
+    const criticas =
+      (data.decisionesRiesgosas ?? 0) +
+      (data.decisionesInadecuadas ?? 0) +
+      (data.decisionesProhibidas ?? 0);
+
+    const simulacionesActivas = data.simulacionesEnProgreso ?? 0;
+    const casosAsignados = new Set([
+      ...(data.intentosRecientes?.map(i => i.casoTitulo) ?? []),
+      ...(data.ultimosIntentos?.map(i => i.casoTitulo) ?? []),
+      ...(data.ultimasSesiones?.map(s => s.casoTitulo) ?? [])
+    ]).size;
+
     return [
-      { icon: 'task_alt', value: data ? String(data.simulacionesCompletadas ?? data.casosCompletadosHoy) : '0', label: 'Simulaciones completadas' },
-      { icon: 'monitoring', value: data ? Math.round(data.puntajePromedioSimulacion || data.puntajePromedioGlobal).toString() : '0', label: 'Puntaje promedio simulación' },
-      { icon: 'psychology', value: data ? String(data.decisionesAdecuadas ?? 0) : '0', label: 'Decisiones adecuadas registradas' }
+      {
+        icon: 'play_circle',
+        value: simulacionesActivas > 0 ? String(simulacionesActivas) : 'Pendiente',
+        label: 'Simulaciones activas',
+        status: simulacionesActivas > 0 ? 'En curso' : 'Sin simulaciones activas',
+        badgeClass: simulacionesActivas > 0 ? 'purple' : 'neutral'
+      },
+      {
+        icon: 'account_tree',
+        value: casosAsignados > 0 ? String(casosAsignados) : 'Pendiente',
+        label: 'Casos asignados',
+        status: casosAsignados > 0 ? 'Catálogo activo' : 'Sin casos registrados',
+        badgeClass: casosAsignados > 0 ? 'blue' : 'neutral'
+      },
+      {
+        icon: 'analytics',
+        value: promedio,
+        label: 'Promedio formativo',
+        status: promedio === 'Pendiente' ? 'Sin datos suficientes' : 'Evaluación activa',
+        badgeClass: promedio === 'Pendiente' ? 'neutral' : 'green'
+      },
+      {
+        icon: 'warning_amber',
+        value: criticas > 0 ? String(criticas) : 'Pendiente',
+        label: 'Decisiones críticas',
+        status: criticas > 0 ? 'Requiere revisión' : 'Sin alertas registradas',
+        badgeClass: criticas > 0 ? 'orange' : 'neutral'
+      }
     ];
+  }
+
+  actividadDocenteVacia(): boolean {
+    const data = this.dashboard();
+    if (!data) return true;
+    return (
+      (data.simulacionesCompletadas ?? 0) === 0 &&
+      (data.simulacionesEnProgreso ?? 0) === 0 &&
+      (data.decisionesAdecuadas ?? 0) === 0
+    );
+  }
+
+  brechasSinDatosSuficientes(): boolean {
+    return !this.loading() && !this.error() && !this.hasData();
+  }
+
+  brechas(): LearningGap[] {
+    const data = this.dashboard();
+    if (!data) return [];
+
+    const gaps: LearningGap[] = [];
+    const criticas =
+      (data.decisionesRiesgosas ?? 0) +
+      (data.decisionesInadecuadas ?? 0) +
+      (data.decisionesProhibidas ?? 0);
+
+    if (criticas > 0) {
+      gaps.push({
+        titulo: 'Decisiones críticas',
+        texto: `${criticas} decisión(es) requieren revisión docente.`,
+        estado: 'En revisión',
+        icon: 'gavel',
+        color: 'purple'
+      });
+    }
+
+    if ((data.simulacionesEnProgreso ?? 0) === 0 && (data.simulacionesCompletadas ?? 0) === 0) {
+      gaps.push({
+        titulo: 'Simulaciones',
+        texto: 'Aún no hay simulaciones registradas en el periodo.',
+        estado: 'Pendiente',
+        icon: 'travel_explore',
+        color: 'blue'
+      });
+    } else if ((data.simulacionesEnProgreso ?? 0) > 0) {
+      gaps.push({
+        titulo: 'Seguimiento activo',
+        texto: `${data.simulacionesEnProgreso} simulación(es) en progreso.`,
+        estado: 'En curso',
+        icon: 'play_circle',
+        color: 'green'
+      });
+    }
+
+    if (!gaps.length) {
+      gaps.push({
+        titulo: 'Sin brechas registradas',
+        texto: 'No hay alertas formativas con los datos actuales.',
+        estado: 'Adecuado',
+        icon: 'verified',
+        color: 'green'
+      });
+    }
+
+    return gaps;
+  }
+
+  actividadDocente(): { titulo: string; valor: number | string }[] {
+    const data = this.dashboard();
+    if (!data) return [];
+
+    return [
+      { titulo: 'Simulaciones completadas', valor: data.simulacionesCompletadas ?? 0 },
+      { titulo: 'Simulaciones en progreso', valor: data.simulacionesEnProgreso ?? 0 },
+      { titulo: 'Decisiones adecuadas', valor: data.decisionesAdecuadas ?? 0 }
+    ];
+  }
+
+  filledProgressSegments() {
+    const training = this.continuarEntrenamiento();
+    if (!training) return 0;
+    return Math.round(training.progreso / 10);
   }
 
   rows() {
     const data = this.dashboard();
-    if (data?.intentosRecientes?.length) {
-      return data.intentosRecientes.map(item => ({
-        casoTitulo: item.casoTitulo,
-        estudiante: item.estudiante,
-        puntaje: item.puntaje,
-        completado: item.estado === 'COMPLETADO' || item.estado === 'SAFE_EXITED'
-      }));
-    }
-    return data?.ultimasSesiones?.map(s => ({
-      casoTitulo: s.casoTitulo,
-      estudiante: s.estudiante,
-      puntaje: s.puntaje,
-      completado: s.completado
-    })) ?? [];
+    const source = data?.intentosRecientes?.length
+      ? data.intentosRecientes
+      : data?.ultimasSesiones?.length
+        ? data.ultimasSesiones.map(s => ({
+            casoTitulo: s.casoTitulo,
+            estudiante: s.estudiante,
+            puntaje: s.puntaje,
+            estado: s.completado ? 'COMPLETADO' : 'EN_PROGRESO'
+          }))
+        : [];
+
+    return source.map(item => ({
+      casoTitulo: item.casoTitulo,
+      estudiante: item.estudiante,
+      puntajeLabel: item.puntaje && item.puntaje > 0 ? String(item.puntaje) : 'Pendiente',
+      estado: this.estadoLabel(item.estado)
+    }));
+  }
+
+  private estadoLabel(estado: string) {
+    if (estado === 'COMPLETADO' || estado === 'SAFE_EXITED') return 'Completado';
+    if (estado === 'PENDIENTE') return 'Pendiente';
+    return 'En curso';
   }
 }

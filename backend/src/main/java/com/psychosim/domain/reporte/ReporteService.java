@@ -6,6 +6,7 @@ import com.psychosim.domain.sesion.RespuestaEstudiante;
 import com.psychosim.domain.sesion.SesionJuego;
 import com.psychosim.domain.sesion.SesionRepository;
 import com.psychosim.domain.user.User;
+import com.psychosim.domain.user.UserRole;
 import com.psychosim.simulation.domain.model.AttemptStatus;
 import com.psychosim.simulation.domain.model.DecisionClassification;
 import com.psychosim.simulation.infrastructure.persistence.AttemptEventJpaRepository;
@@ -16,6 +17,7 @@ import com.psychosim.simulation.infrastructure.persistence.SimulationAttemptJpaR
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -41,8 +43,14 @@ public class ReporteService {
 
     @Transactional(readOnly = true)
     public ReporteGrupoDTO generarReporteGrupo(Long grupoId, Long casoId, Long caseVersionId) {
+        return generarReporteGrupo(grupoId, casoId, caseVersionId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public ReporteGrupoDTO generarReporteGrupo(Long grupoId, Long casoId, Long caseVersionId, User usuario) {
         Grupo grupo = grupoRepository.findById(grupoId)
                 .orElseThrow(() -> new EntityNotFoundException("Grupo no encontrado: " + grupoId));
+        validarAccesoGrupo(grupo, usuario);
 
         ReporteGrupoDTO legacyReport = buildLegacyReport(grupoId, casoId);
         ReporteSimulacionGrupoDTO simulacion = caseVersionId != null
@@ -241,7 +249,12 @@ public class ReporteService {
 
     @Transactional(readOnly = true)
     public String exportarCsv(Long grupoId, Long casoId, Long caseVersionId) {
-        ReporteGrupoDTO reporte = generarReporteGrupo(grupoId, casoId, caseVersionId);
+        return exportarCsv(grupoId, casoId, caseVersionId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public String exportarCsv(Long grupoId, Long casoId, Long caseVersionId, User usuario) {
+        ReporteGrupoDTO reporte = generarReporteGrupo(grupoId, casoId, caseVersionId, usuario);
         var sb = new StringBuilder();
         if (reporte.simulacion() != null) {
             sb.append("Estudiante,Intentos,Completados,En progreso,Salida segura,Puntaje prom.,Adecuadas,Riesgosas,Inadecuadas,Bitacoras,Rubricas,Estado\n");
@@ -274,6 +287,19 @@ public class ReporteService {
     @Transactional(readOnly = true)
     public String exportarCsv(Long grupoId, Long casoId) {
         return exportarCsv(grupoId, casoId, null);
+    }
+
+    private void validarAccesoGrupo(Grupo grupo, User usuario) {
+        if (usuario == null) {
+            return;
+        }
+        if (usuario.getRole() == UserRole.ADMIN) {
+            return;
+        }
+        if (usuario.getRole() == UserRole.PROFESOR && grupo.getProfesor().getId().equals(usuario.getId())) {
+            return;
+        }
+        throw new AccessDeniedException("No tiene permisos para consultar este grupo");
     }
 
     @Transactional(readOnly = true)

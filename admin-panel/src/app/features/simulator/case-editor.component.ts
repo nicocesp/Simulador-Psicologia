@@ -17,6 +17,7 @@ import {
 import { DagEditorComponent } from './dag-editor.component';
 import { WorldPreviewComponent } from './world-preview.component';
 import { WorldEditorComponent } from './world-editor';
+import { ConfirmDialogComponent } from '../../shared/confirm/confirm-dialog.component';
 
 type EditorPanel =
   | { kind: 'node-create' }
@@ -34,7 +35,7 @@ type EditorPanel =
 @Component({
   selector: 'app-case-editor',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatProgressBarModule, MatTabsModule, DagEditorComponent, WorldPreviewComponent, WorldEditorComponent],
+  imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatProgressBarModule, MatTabsModule, DagEditorComponent, WorldPreviewComponent, WorldEditorComponent, ConfirmDialogComponent],
   template: `
     <section class="editor-page">
       @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
@@ -522,6 +523,16 @@ type EditorPanel =
         </div>
       }
     </section>
+
+    <app-confirm-dialog
+      [open]="!!confirmState()"
+      [title]="confirmState()?.title ?? 'Confirmar'"
+      [message]="confirmState()?.message ?? ''"
+      confirmLabel="Eliminar"
+      [loading]="busy()"
+      (cancel)="confirmState.set(null)"
+      (confirm)="runConfirm()"
+    />
   `,
   styles: [`
     .editor-page { display: grid; gap: 18px; }
@@ -747,6 +758,7 @@ export class CaseEditorComponent implements OnInit {
   readonly error = signal('');
   readonly panel = signal<EditorPanel>(null);
   readonly selectedWorldNodeId = signal<number | null>(null);
+  readonly confirmState = signal<{ title: string; message: string; run: () => void } | null>(null);
 
   nodeForm: FormGroup | null = null;
   decisionForm: FormGroup | null = null;
@@ -982,32 +994,63 @@ export class CaseEditorComponent implements OnInit {
 
   // ─── Delete confirmations ────────────────────────────────────────────────────
 
+  runConfirm() {
+    const pending = this.confirmState();
+    if (!pending) return;
+    this.confirmState.set(null);
+    pending.run();
+  }
+
+  private openConfirm(title: string, message: string, run: () => void) {
+    this.confirmState.set({ title, message, run });
+  }
+
   confirmDeleteNode(caseVersionId: number, node: NodeEditorState) {
-    if (!confirm(`¿Eliminar el nodo "${node.title}"? Esta acción eliminará también sus decisiones, mapa y objetos.`)) return;
-    this.busy.set(true);
-    this.simulationService.deleteNode(caseVersionId, node.id)
-      .subscribe({ next: e => this.refresh(e), error: () => this.busy.set(false) });
+    this.openConfirm(
+      'Eliminar nodo',
+      `¿Eliminar el nodo "${node.title}"? Esta acción eliminará también sus decisiones, mapa y objetos.`,
+      () => {
+        this.busy.set(true);
+        this.simulationService.deleteNode(caseVersionId, node.id)
+          .subscribe({ next: e => this.refresh(e), error: () => this.busy.set(false) });
+      }
+    );
   }
 
   confirmDeleteMap(caseVersionId: number, map: MapEditorState) {
-    if (!confirm(`¿Eliminar el mapa "${map.title}"? Esta acción eliminará también sus objetos y colisiones.`)) return;
-    this.busy.set(true);
-    this.simulationService.deleteMap(caseVersionId, map.id)
-      .subscribe({ next: e => this.refresh(e), error: () => this.busy.set(false) });
+    this.openConfirm(
+      'Eliminar mapa',
+      `¿Eliminar el mapa "${map.title}"? Esta acción eliminará también sus objetos y colisiones.`,
+      () => {
+        this.busy.set(true);
+        this.simulationService.deleteMap(caseVersionId, map.id)
+          .subscribe({ next: e => this.refresh(e), error: () => this.busy.set(false) });
+      }
+    );
   }
 
   confirmDeleteObject(caseVersionId: number, obj: MapObjectEditorState) {
-    if (!confirm(`¿Eliminar el objeto "${obj.label}"?`)) return;
-    this.busy.set(true);
-    this.simulationService.deleteObject(caseVersionId, obj.id)
-      .subscribe({ next: e => this.refresh(e), error: () => this.busy.set(false) });
+    this.openConfirm(
+      'Eliminar objeto',
+      `¿Eliminar el objeto "${obj.label}"?`,
+      () => {
+        this.busy.set(true);
+        this.simulationService.deleteObject(caseVersionId, obj.id)
+          .subscribe({ next: e => this.refresh(e), error: () => this.busy.set(false) });
+      }
+    );
   }
 
   confirmDeleteTool(caseVersionId: number, tool: ClinicalToolEditorState) {
-    if (!confirm(`¿Eliminar la herramienta "${tool.label}"?`)) return;
-    this.busy.set(true);
-    this.simulationService.deleteTool(caseVersionId, tool.id)
-      .subscribe({ next: e => this.refresh(e), error: () => this.busy.set(false) });
+    this.openConfirm(
+      'Eliminar herramienta',
+      `¿Eliminar la herramienta "${tool.label}"?`,
+      () => {
+        this.busy.set(true);
+        this.simulationService.deleteTool(caseVersionId, tool.id)
+          .subscribe({ next: e => this.refresh(e), error: () => this.busy.set(false) });
+      }
+    );
   }
 
   // ─── Publish / Clone ─────────────────────────────────────────────────────────

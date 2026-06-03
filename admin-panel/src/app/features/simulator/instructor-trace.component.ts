@@ -28,6 +28,9 @@ import { AttemptTrace, RecentAttempt, RubricEvaluationView } from '../../core/mo
       <div class="trace-layout">
         <aside class="attempt-list liquid-glass psy-game-panel">
           <h3>Intentos recientes</h3>
+          @if (!loading() && !attempts().length) {
+            <p class="empty-inline">Aún no hay evaluaciones registradas.</p>
+          }
           @for (attempt of attempts(); track attempt.attemptId) {
             <button class="attempt-card psy-liquid-ripple" type="button" (click)="open(attempt)">
               <strong>{{ attempt.studentAlias }}</strong>
@@ -81,7 +84,17 @@ import { AttemptTrace, RecentAttempt, RubricEvaluationView } from '../../core/mo
                       <strong>{{ criterion.title }}</strong>
                       <p>{{ criterion.description }}</p>
                     </div>
-                    <input type="number" min="0" [max]="criterion.maxScore" [(ngModel)]="rubricScores[criterion.id]" />
+                    <input
+                      type="number"
+                      min="0"
+                      [max]="criterion.maxScore"
+                      [(ngModel)]="rubricScores[criterion.id]"
+                      (ngModelChange)="clearRubricValidation()"
+                      [attr.aria-invalid]="rubricFieldError(criterion.id)"
+                    />
+                    @if (rubricFieldError(criterion.id); as fieldError) {
+                      <small class="rubric-field-error" role="alert">{{ fieldError }}</small>
+                    }
                   </article>
                 }
                 <textarea [(ngModel)]="rubricComment" rows="4" placeholder="Comentario docente"></textarea>
@@ -90,7 +103,7 @@ import { AttemptTrace, RecentAttempt, RubricEvaluationView } from '../../core/mo
                   {{ savingRubric() ? 'Guardando…' : 'Guardar rúbrica' }}
                 </button>
                 @if (rubricMessage()) {
-                  <p class="rubric-message" role="status">{{ rubricMessage() }}</p>
+                  <p class="rubric-message" [class.rubric-message--error]="rubricMessageIsError()" role="alert">{{ rubricMessage() }}</p>
                 }
               </section>
             }
@@ -150,6 +163,10 @@ import { AttemptTrace, RecentAttempt, RubricEvaluationView } from '../../core/mo
     }
     .event-row mat-icon { color: var(--psy-blue-deep); }
     .reflection-row, .rubric-row { grid-template-columns: 1fr auto; }
+    .rubric-row { align-items: start; }
+    .rubric-field-error { display: block; margin-top: 6px; color: #8f2f3d; font-weight: 700; }
+    .rubric-message { margin: 0; font-weight: 700; color: var(--psy-green-deep); }
+    .rubric-message--error { color: #8f2f3d; }
     .rubric-row input {
       width: 78px;
       min-height: 44px;
@@ -168,6 +185,7 @@ import { AttemptTrace, RecentAttempt, RubricEvaluationView } from '../../core/mo
     }
     .empty-state { display: grid; justify-items: center; text-align: center; }
     .empty-state mat-icon { font-size: 54px; width: 54px; height: 54px; color: var(--psy-blue-deep); }
+    .empty-inline { margin: 0; color: var(--psy-muted); font-weight: 700; }
     @media (max-width: 900px) { .trace-layout { grid-template-columns: 1fr; } }
   `]
 })
@@ -179,7 +197,9 @@ export class InstructorTraceComponent implements OnInit {
   readonly loading = signal(true);
   readonly error = signal('');
   readonly rubricMessage = signal('');
+  readonly rubricMessageIsError = signal(false);
   readonly savingRubric = signal(false);
+  readonly rubricValidationErrors = signal<Record<number, string>>({});
   rubricScores: Record<number, number> = {};
   rubricComment = '';
 
@@ -190,7 +210,7 @@ export class InstructorTraceComponent implements OnInit {
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('No pudimos cargar los intentos recientes.');
+        this.error.set('No fue posible cargar la información.');
         this.loading.set(false);
       }
     });
@@ -212,36 +232,69 @@ export class InstructorTraceComponent implements OnInit {
             this.loading.set(false);
           },
           error: () => {
-            this.error.set('No pudimos cargar la rúbrica del intento.');
+            this.error.set('No fue posible cargar la rúbrica del intento.');
             this.loading.set(false);
           }
         });
       },
       error: () => {
-        this.error.set('No pudimos cargar la trazabilidad del intento.');
+        this.error.set('No fue posible cargar la trazabilidad del intento.');
         this.loading.set(false);
       }
     });
+  }
+
+  rubricFieldError(criterionId: number): string | null {
+    return this.rubricValidationErrors()[criterionId] ?? null;
+  }
+
+  clearRubricValidation() {
+    this.rubricValidationErrors.set({});
+    if (this.rubricMessageIsError()) {
+      this.rubricMessage.set('');
+      this.rubricMessageIsError.set(false);
+    }
+  }
+
+  private validateRubricScores(rubric: RubricEvaluationView): boolean {
+    const errors: Record<number, string> = {};
+    for (const criterion of rubric.criteria) {
+      const score = Number(this.rubricScores[criterion.id] ?? 0);
+      if (Number.isNaN(score) || score < 0 || score > criterion.maxScore) {
+        errors[criterion.id] = `Debe estar entre 0 y ${criterion.maxScore}.`;
+      }
+    }
+    this.rubricValidationErrors.set(errors);
+    return Object.keys(errors).length === 0;
   }
 
   saveRubric() {
     const trace = this.trace();
     const rubric = this.rubric();
     if (!trace || !rubric) return;
+    if (!this.validateRubricScores(rubric)) {
+      this.rubricMessage.set('Revisa los puntajes: deben estar dentro del rango de cada criterio.');
+      this.rubricMessageIsError.set(true);
+      return;
+    }
     const scores = rubric.criteria.map(criterion => ({
       criterionId: criterion.id,
       score: Number(this.rubricScores[criterion.id] ?? 0),
       comment: ''
     }));
     this.savingRubric.set(true);
+    this.rubricMessage.set('');
+    this.rubricMessageIsError.set(false);
     this.simulationService.saveRubric(trace.attemptId, rubric.rubricId, this.rubricComment, scores).subscribe({
       next: saved => {
         this.rubric.set(saved);
-        this.rubricMessage.set('Rúbrica guardada correctamente.');
+        this.rubricMessage.set('La información se guardó correctamente.');
+        this.rubricMessageIsError.set(false);
         this.savingRubric.set(false);
       },
       error: () => {
-        this.rubricMessage.set('No pudimos guardar la rúbrica.');
+        this.rubricMessage.set('No fue posible guardar los cambios.');
+        this.rubricMessageIsError.set(true);
         this.savingRubric.set(false);
       }
     });

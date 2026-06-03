@@ -63,6 +63,11 @@ export const routes: Routes = [
         path: 'reportes',
         canActivate: [roleGuard('PROFESOR', 'ADMIN')],
         loadComponent: () => import('./features/reportes/reporte-grupo.component').then(m => m.ReporteGrupoComponent)
+      },
+      {
+        path: 'admin/usuarios',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () => import('./features/admin/users.component').then(m => m.UsersComponent)
       }
     ]
   },
@@ -72,5 +77,6 @@ export const routes: Routes = [
   { path: 'docente', redirectTo: 'portal/docente/trazabilidad', pathMatch: 'full' },
   { path: 'grupos', redirectTo: 'portal/grupos', pathMatch: 'full' },
   { path: 'reportes', redirectTo: 'portal/reportes', pathMatch: 'full' },
+  { path: 'usuarios', redirectTo: 'portal/admin/usuarios', pathMatch: 'full' },
   { path: '**', redirectTo: 'dashboard' }
 ];

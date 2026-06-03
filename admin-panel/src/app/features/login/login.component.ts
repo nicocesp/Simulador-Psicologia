@@ -1,355 +1,300 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  NgZone,
+  OnDestroy,
+  ViewChild,
+  inject,
+  signal
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { AuthService } from '../../core/auth/auth.service';
 import { APP_BRAND } from '../../core/config/brand.config';
+import {
+  LOGIN_ASSETS,
+  LOGIN_LAYOUT,
+  LOGIN_PEDAGOGY_PILLARS,
+  LOGIN_REMEMBER_EMAIL_KEY,
+  loginLayoutCssVars
+} from './login-assets.config';
+import {
+  LOGIN_CHARACTER_SCENE_KEY,
+  createLoginCharacterScene
+} from './login-character.scene';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    RouterLink,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatProgressBarModule
-  ],
-  template: `
-    <main class="login-page">
-      <section class="login-visual" aria-label="Escena institucional de psicología universitaria">
-        <div class="visual-copy">
-          <a routerLink="/" class="back-link">
-            <mat-icon>arrow_back</mat-icon>
-            {{ brand.institution }}
-          </a>
-          <img class="visual-logo" src="/assets/images/institution/logo-cue-ccaq-vertical.webp" alt="CUE Alexander Von Humboldt" width="160" height="80">
-          <p class="brand-kicker">{{ brand.fullName }}</p>
-          <h1>{{ brand.shortName }}</h1>
-          <p class="brand-subtitle">{{ brand.subtitle }}</p>
-          <p class="brand-description">{{ brand.description }}</p>
-        </div>
-      </section>
-
-      <section class="login-form-zone">
-        <article class="psy-auth-card liquid-glass">
-          <div class="form-heading">
-            <p class="mobile-brand">{{ brand.shortName }}</p>
-            <p class="mobile-brand-sub">{{ brand.fullName }}</p>
-            <span class="psy-chip">Acceso institucional</span>
-            <h2>Ingresa con tus credenciales</h2>
-            <p>Tu sesión protege información académica y contenidos sensibles.</p>
-          </div>
-
-          <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-            <mat-form-field appearance="outline">
-              <mat-label>Correo institucional</mat-label>
-              <mat-icon matPrefix>mail</mat-icon>
-              <input matInput type="email" formControlName="email" autocomplete="email" placeholder="usuario@cue.edu.co">
-              @if (form.controls.email.hasError('required')) {
-                <mat-error>El correo es obligatorio.</mat-error>
-              }
-              @if (form.controls.email.hasError('email')) {
-                <mat-error>Ingresa un correo institucional válido.</mat-error>
-              }
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Contraseña</mat-label>
-              <mat-icon matPrefix>lock</mat-icon>
-              <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" autocomplete="current-password" placeholder="Contraseña del portal">
-              <button mat-icon-button matSuffix type="button" [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'" (click)="hidePassword.set(!hidePassword())">
-                <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
-              </button>
-              @if (form.controls.password.hasError('required')) {
-                <mat-error>La contraseña es obligatoria.</mat-error>
-              }
-            </mat-form-field>
-
-            <div class="form-options">
-              <a href="mailto:secretariapsicologia@cue.edu.co">Recuperar contraseña</a>
-              <span class="psy-mono">SSO habilitado</span>
-            </div>
-
-            @if (error()) {
-              <p class="error-msg" role="alert">{{ error() }}</p>
-            }
-
-            @if (loading()) {
-              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-            }
-
-            <button class="psy-button psy-button--primary submit-btn" type="submit" [disabled]="form.invalid || loading()">
-              <mat-icon>login</mat-icon>
-              Ingresar al sistema
-            </button>
-          </form>
-
-          <div class="sso-row" aria-label="Accesos SSO institucionales">
-            <button class="psy-button psy-button--ghost" type="button">
-              <mat-icon>account_circle</mat-icon>
-              Continuar con Google
-            </button>
-            <button class="psy-button psy-button--ghost" type="button">
-              <mat-icon>domain</mat-icon>
-              Continuar con Microsoft
-            </button>
-          </div>
-        </article>
-      </section>
-    </main>
-  `,
-  styles: [`
-    .login-page {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: minmax(420px, .92fr) minmax(430px, 1fr);
-      background: var(--siep-bg);
-    }
-    .login-visual {
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      min-height: 100vh;
-      padding: clamp(28px, 5vw, 58px);
-      overflow: hidden;
-      background:
-        linear-gradient(180deg, rgba(0, 59, 99, .72), rgba(0, 72, 118, .92)),
-        url('/assets/images/institution/psychology-program-hero.png') center/cover no-repeat;
-    }
-    .login-visual::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 30% 22%, rgba(11, 90, 138, .28), transparent 34%),
-        radial-gradient(circle at 78% 74%, rgba(0, 72, 118, .22), transparent 30%);
-      pointer-events: none;
-    }
-    .visual-copy {
-      position: relative;
-      z-index: 1;
-      max-width: 640px;
-      color: white;
-    }
-    .visual-logo {
-      width: 160px;
-      height: auto;
-      margin-top: 28px;
-      padding: 12px;
-      border-radius: 18px;
-      background: rgba(255,255,255,.84);
-      border: 1px solid rgba(255,255,255,.36);
-      box-shadow: 0 22px 44px -28px rgba(0,0,0,.48);
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: 999px;
-      color: white;
-      background: rgba(255,255,255,.16);
-      border: 1px solid rgba(255,255,255,.24);
-      backdrop-filter: blur(16px);
-      font-weight: 700;
-    }
-    .visual-copy h1 {
-      margin: 16px 0 12px;
-      font-family: 'Poppins', system-ui, sans-serif;
-      font-size: clamp(2.8rem, 5vw, 4.5rem);
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: 0;
-      color: #fff;
-    }
-    .brand-kicker {
-      margin: 28px 0 0;
-      color: rgba(255,255,255,.88);
-      font-size: .82rem;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-    .brand-subtitle {
-      max-width: 560px;
-      margin: 0 0 14px;
-      color: rgba(255,255,255,.92);
-      font-size: 1.12rem;
-      font-weight: 600;
-      line-height: 1.55;
-    }
-    .brand-description {
-      max-width: 560px;
-      margin: 0;
-      color: rgba(255,255,255,.78);
-      font-size: .98rem;
-      line-height: 1.65;
-    }
-    .visual-copy p {
-      max-width: 560px;
-      margin: 0;
-      color: rgba(255,255,255,.86);
-      font-size: 1.1rem;
-      line-height: 1.65;
-    }
-    .login-form-zone {
-      display: grid;
-      place-items: center;
-      padding: clamp(18px, 5vw, 64px);
-    }
-    .psy-auth-card {
-      width: min(520px, 100%);
-    }
-    .form-heading {
-      margin-bottom: 26px;
-    }
-    .mobile-brand,
-    .mobile-brand-sub {
-      display: none;
-      margin: 0;
-    }
-    .form-heading h2 {
-      margin: 18px 0 8px;
-      font-family: 'Poppins', system-ui, sans-serif;
-      font-size: clamp(1.75rem, 4vw, 2.4rem);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: 0;
-      color: var(--siep-blue);
-    }
-    .form-heading p {
-      margin: 0;
-      color: var(--psy-muted);
-      line-height: 1.55;
-    }
-    form {
-      display: grid;
-      gap: 14px;
-    }
-    mat-icon[matPrefix] {
-      margin-right: 8px;
-      color: var(--psy-blue-deep);
-    }
-    .form-options {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: center;
-      color: var(--psy-muted);
-      font-size: .9rem;
-    }
-    .form-options a {
-      font-weight: 700;
-    }
-    .form-options span {
-      font-size: .78rem;
-      color: var(--psy-teal-deep);
-    }
-    .error-msg {
-      margin: 0;
-      padding: 12px 14px;
-      border-radius: 12px;
-      color: #8F2F3D;
-      background: rgba(143,47,61,.08);
-      border: 1px solid rgba(143,47,61,.14);
-      line-height: 1.45;
-    }
-    .submit-btn {
-      width: 100%;
-      margin-top: 4px;
-    }
-    .submit-btn[disabled] {
-      opacity: .62;
-      cursor: not-allowed;
-    }
-    .sso-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 18px;
-    }
-    .sso-row .psy-button {
-      min-height: 46px;
-      padding-inline: 14px;
-      font-size: .92rem;
-    }
-    @media (max-width: 920px) {
-      .login-page {
-        grid-template-columns: 1fr;
-      }
-      .login-visual {
-        display: none;
-      }
-      .mobile-brand {
-        display: block;
-        color: var(--siep-blue);
-        font-size: 2rem;
-        font-weight: 800;
-        letter-spacing: 0;
-      }
-      .mobile-brand-sub {
-        display: block;
-        margin: 4px 0 14px;
-        color: var(--siep-muted);
-        font-size: .92rem;
-        font-weight: 600;
-      }
-      .login-form-zone {
-        min-height: 100vh;
-      }
-    }
-    @media (max-width: 520px) {
-      .login-form-zone {
-        padding: 16px;
-      }
-      .sso-row,
-      .form-options {
-        grid-template-columns: 1fr;
-        display: grid;
-      }
-      .form-options {
-        gap: 6px;
-      }
-    }
-  `]
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, MatProgressBarModule],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.scss'
 })
-export class LoginComponent {
+export class LoginComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('characterStage') private characterStage?: ElementRef<HTMLDivElement>;
+
   readonly brand = APP_BRAND;
+  readonly assets = LOGIN_ASSETS;
+  readonly layoutCssVars = signal(loginLayoutCssVars(this.viewportWidth()));
+  readonly characterStageVisible = signal(true);
+  readonly pillars = LOGIN_PEDAGOGY_PILLARS.map(p => ({ ...p, iconMissing: false }));
+
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly ngZone = inject(NgZone);
+
+  private phaserGame?: import('phaser').Game;
+  private resizeObserver?: ResizeObserver;
+  private windowResizeListener?: () => void;
+  private characterBootScheduled?: ReturnType<typeof setTimeout>;
+  private characterGameBooting = false;
 
   readonly hidePassword = signal(true);
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly ssoNotice = signal('');
+  readonly loginCardArtLoaded = signal(false);
+  readonly pedagogyPanelArtLoaded = signal(false);
+  readonly googleAssetMissing = signal(false);
+  readonly microsoftAssetMissing = signal(false);
 
   readonly form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required]
+    email: [this.loadRememberedEmail(), [Validators.required, Validators.email]],
+    password: ['', Validators.required],
+    remember: [true]
   });
 
+  ngAfterViewInit() {
+    this.characterStageVisible.set(!this.isMobileViewport());
+    this.syncLayoutVars();
+    this.initCharacterScene();
+    if (typeof window !== 'undefined') {
+      this.windowResizeListener = () => this.onViewportResize();
+      window.addEventListener('resize', this.windowResizeListener);
+    }
+  }
+
+  ngOnDestroy() {
+    if (typeof window !== 'undefined' && this.windowResizeListener) {
+      window.removeEventListener('resize', this.windowResizeListener);
+    }
+    this.destroyCharacterGame();
+  }
+
+  onLoginCardArtLoad() {
+    this.loginCardArtLoaded.set(true);
+  }
+
+  onPedagogyPanelArtLoad() {
+    this.pedagogyPanelArtLoaded.set(true);
+  }
+
+  onPedagogyPanelArtError() {
+    this.pedagogyPanelArtLoaded.set(false);
+  }
+
+  pedagogyBoardAlt(): string {
+    return LOGIN_PEDAGOGY_PILLARS.map(
+      p => `${p.title}: ${p.description}`
+    ).join('. ');
+  }
+
   onSubmit() {
-    if (this.form.invalid || this.loading()) return;
+    if (this.loading()) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.loading.set(true);
     this.error.set('');
+    this.ssoNotice.set('');
 
-    const { email, password } = this.form.getRawValue();
+    const { email, password, remember } = this.form.getRawValue();
+    if (remember) {
+      localStorage.setItem(LOGIN_REMEMBER_EMAIL_KEY, email);
+    } else {
+      localStorage.removeItem(LOGIN_REMEMBER_EMAIL_KEY);
+    }
+
     this.auth.login(email, password).subscribe({
       next: () => this.router.navigate(['/portal/dashboard']),
-      error: () => {
-        this.error.set('No pudimos iniciar sesión. Revisa tus credenciales o contacta a soporte institucional.');
+      error: (error: unknown) => {
+        this.error.set(this.loginErrorMessage(error));
         this.loading.set(false);
       }
     });
+  }
+
+  onGoogleSso() {
+    this.ssoNotice.set(
+      'El acceso con Google estará disponible cuando la institución active el proveedor SSO.'
+    );
+  }
+
+  onMicrosoftSso() {
+    this.ssoNotice.set(
+      'El acceso con Microsoft estará disponible cuando la institución active el proveedor SSO.'
+    );
+  }
+
+  private loadRememberedEmail(): string {
+    try {
+      return localStorage.getItem(LOGIN_REMEMBER_EMAIL_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  }
+
+  private loginErrorMessage(error: unknown): string {
+    if (!(error instanceof HttpErrorResponse)) {
+      return 'No fue posible conectar con el servidor. Intenta nuevamente.';
+    }
+    if (error.status === 401) {
+      return 'Credenciales incorrectas.';
+    }
+    if (error.status === 403) {
+      return 'Tu usuario está inactivo. Contacta al administrador.';
+    }
+    if (error.status === 0) {
+      return 'No fue posible conectar con el servidor. Intenta nuevamente.';
+    }
+    return 'No fue posible iniciar sesión. Intenta nuevamente.';
+  }
+
+  private initCharacterScene() {
+    const host = this.characterStage?.nativeElement;
+    if (!host || typeof window === 'undefined') return;
+
+    if (this.isMobileViewport()) {
+      this.destroyCharacterGame();
+      return;
+    }
+
+    this.ngZone.runOutsideAngular(async () => {
+      const Phaser = await import('phaser');
+      const SceneClass = createLoginCharacterScene(Phaser);
+
+      const boot = () => {
+        if (this.isMobileViewport()) {
+          this.destroyCharacterGame();
+          return;
+        }
+
+        const { stageMinWidthPx, stageMinHeightPx } = LOGIN_LAYOUT.character;
+        const width = Math.max(
+          host.clientWidth,
+          stageMinWidthPx,
+          Math.round(host.getBoundingClientRect().width)
+        );
+        const height = Math.max(
+          host.clientHeight,
+          stageMinHeightPx,
+          Math.round(host.getBoundingClientRect().height)
+        );
+
+        if (this.phaserGame) {
+          this.phaserGame.scale.resize(width, height);
+          this.fitCharacterInScene();
+          return;
+        }
+
+        if (this.characterGameBooting) return;
+        this.characterGameBooting = true;
+        host.replaceChildren();
+
+        this.phaserGame = new Phaser.Game({
+          type: Phaser.AUTO,
+          parent: host,
+          width,
+          height,
+          transparent: true,
+          backgroundColor: 'rgba(0,0,0,0)',
+          pixelArt: true,
+          antialias: false,
+          roundPixels: true,
+          scene: SceneClass,
+          scale: {
+            mode: Phaser.Scale.RESIZE,
+            autoCenter: Phaser.Scale.NO_CENTER
+          }
+        });
+        this.characterGameBooting = false;
+      };
+
+      const scheduleBoot = () => {
+        if (this.characterBootScheduled) {
+          clearTimeout(this.characterBootScheduled);
+        }
+        this.characterBootScheduled = setTimeout(() => boot(), 32);
+      };
+
+      scheduleBoot();
+
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = new ResizeObserver(() => scheduleBoot());
+      this.resizeObserver.observe(host);
+    });
+  }
+
+  private destroyCharacterGame() {
+    if (this.characterBootScheduled) {
+      clearTimeout(this.characterBootScheduled);
+      this.characterBootScheduled = undefined;
+    }
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
+    this.phaserGame?.destroy(true);
+    this.phaserGame = undefined;
+    this.characterGameBooting = false;
+    this.characterStage?.nativeElement.replaceChildren();
+  }
+
+  private fitCharacterInScene() {
+    const scene = this.phaserGame?.scene.getScene(LOGIN_CHARACTER_SCENE_KEY);
+    if (scene && 'fitCharacter' in scene) {
+      (scene as { fitCharacter: () => void }).fitCharacter();
+    }
+  }
+
+  private isMobileViewport(): boolean {
+    return this.viewportWidth() <= LOGIN_LAYOUT.breakpoints.mobileMaxPx;
+  }
+
+  private viewportWidth(): number {
+    return typeof window !== 'undefined' ? window.innerWidth : 1366;
+  }
+
+  private syncLayoutVars() {
+    this.layoutCssVars.set(loginLayoutCssVars(this.viewportWidth()));
+  }
+
+  private onViewportResize() {
+    const mobile = this.isMobileViewport();
+    this.characterStageVisible.set(!mobile);
+    this.syncLayoutVars();
+
+    if (mobile) {
+      this.destroyCharacterGame();
+      return;
+    }
+
+    if (!this.phaserGame) {
+      setTimeout(() => this.initCharacterScene(), 0);
+      return;
+    }
+
+    this.fitCharacterInScene();
+    const host = this.characterStage?.nativeElement;
+    if (host) {
+      const w = Math.max(host.clientWidth, LOGIN_LAYOUT.character.stageMinWidthPx);
+      const h = Math.max(host.clientHeight, LOGIN_LAYOUT.character.stageMinHeightPx);
+      this.phaserGame.scale.resize(w, h);
+    }
   }
 }

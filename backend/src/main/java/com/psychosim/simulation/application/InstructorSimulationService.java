@@ -2,7 +2,9 @@ package com.psychosim.simulation.application;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.psychosim.domain.grupo.GrupoRepository;
 import com.psychosim.domain.user.User;
+import com.psychosim.domain.user.UserRole;
 import com.psychosim.simulation.infrastructure.persistence.AttemptEventEntity;
 import com.psychosim.simulation.infrastructure.persistence.AttemptEventJpaRepository;
 import com.psychosim.simulation.infrastructure.persistence.CriterionScoreEntity;
@@ -28,6 +30,7 @@ import com.psychosim.simulation.web.SimulationDtos.SaveRubricEvaluationRequest;
 import com.psychosim.simulation.web.SimulationDtos.TraceEvent;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +44,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class InstructorSimulationService {
     private final SimulationAttemptJpaRepository attemptRepository;
+    private final GrupoRepository grupoRepository;
     private final AttemptEventJpaRepository eventRepository;
     private final ReflectionJournalJpaRepository reflectionRepository;
     private final RubricJpaRepository rubricRepository;
@@ -53,8 +57,12 @@ public class InstructorSimulationService {
     private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
-    public List<RecentAttempt> recentAttempts() {
-        return attemptRepository.findTop20ByOrderByStartedAtDesc().stream()
+    public List<RecentAttempt> recentAttempts(User instructor) {
+        List<SimulationAttemptEntity> attempts = instructor.getRole() == UserRole.ADMIN
+                ? attemptRepository.findTop20ByOrderByStartedAtDesc()
+                : attemptsForInstructor(instructor);
+
+        return attempts.stream()
                 .map(attempt -> new RecentAttempt(
                         attempt.getId(),
                         anonymize(attempt),
@@ -68,8 +76,8 @@ public class InstructorSimulationService {
     }
 
     @Transactional(readOnly = true)
-    public AttemptTrace trace(UUID attemptId) {
-        SimulationAttemptEntity attempt = requireAttempt(attemptId);
+    public AttemptTrace trace(UUID attemptId, User instructor) {
+        SimulationAttemptEntity attempt = requireAttempt(attemptId, instructor);
         List<AttemptEventEntity> events = eventRepository.findByAttemptIdOrderByOccurredAt(attemptId);
         var report = completionReportBuilder.build(attempt, events);
         return new AttemptTrace(
@@ -110,8 +118,8 @@ public class InstructorSimulationService {
     }
 
     @Transactional(readOnly = true)
-    public RubricEvaluationView rubric(UUID attemptId) {
-        SimulationAttemptEntity attempt = requireAttempt(attemptId);
+    public RubricEvaluationView rubric(UUID attemptId, User instructor) {
+        SimulationAttemptEntity attempt = requireAttempt(attemptId, instructor);
         RubricEntity rubric = rubricRepository.findFirstByCaseVersionIdAndActiveTrueOrderById(attempt.getCaseVersion().getId())
                 .orElseThrow(() -> new EntityNotFoundException("Rubrica no encontrada"));
         List<RubricCriterionEntity> criteria = criterionRepository.findByRubricIdOrderByDisplayOrder(rubric.getId());
@@ -128,7 +136,7 @@ public class InstructorSimulationService {
 
     @Transactional
     public RubricEvaluationView saveRubric(UUID attemptId, SaveRubricEvaluationRequest request, User instructor) {
-        SimulationAttemptEntity attempt = requireAttempt(attemptId);
+        SimulationAttemptEntity attempt = requireAttempt(attemptId, instructor);
         RubricEntity rubric = rubricRepository.findById(request.rubricId())
                 .orElseThrow(() -> new EntityNotFoundException("Rubrica no encontrada"));
         RubricEvaluationEntity evaluation = evaluationRepository
@@ -174,6 +182,40 @@ public class InstructorSimulationService {
     private SimulationAttemptEntity requireAttempt(UUID attemptId) {
         return attemptRepository.findById(attemptId)
                 .orElseThrow(() -> new EntityNotFoundException("Intento no encontrado"));
+    }
+
+    private SimulationAttemptEntity requireAttempt(UUID attemptId, User instructor) {
+        if (instructor.getRole() == UserRole.ADMIN) {
+            return requireAttempt(attemptId);
+        }
+        if (instructor.getRole() != UserRole.PROFESOR) {
+            throw new AccessDeniedException("No tiene permisos para consultar este intento");
+        }
+        List<Long> studentIds = studentIdsForInstructor(instructor);
+        if (studentIds.isEmpty()) {
+            throw new AccessDeniedException("No tiene permisos para consultar este intento");
+        }
+        return attemptRepository.findByIdAndStudent_IdIn(attemptId, studentIds)
+                .orElseThrow(() -> new AccessDeniedException("No tiene permisos para consultar este intento"));
+    }
+
+    private List<SimulationAttemptEntity> attemptsForInstructor(User instructor) {
+        if (instructor.getRole() != UserRole.PROFESOR) {
+            return List.of();
+        }
+        List<Long> studentIds = studentIdsForInstructor(instructor);
+        if (studentIds.isEmpty()) {
+            return List.of();
+        }
+        return attemptRepository.findTop20ByStudent_IdInOrderByStartedAtDesc(studentIds);
+    }
+
+    private List<Long> studentIdsForInstructor(User instructor) {
+        return grupoRepository.findByProfesorIdAndActivoTrue(instructor.getId()).stream()
+                .flatMap(grupo -> grupo.getEstudiantes().stream())
+                .map(User::getId)
+                .distinct()
+                .toList();
     }
 
     private TraceEvent toTraceEvent(AttemptEventEntity event) {

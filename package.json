@@ -8,6 +8,8 @@
     "up:docker": "docker compose up -d --build",
     "down": "docker compose down",
     "logs": "docker compose logs -f db backend",
+    "build": "npm run build --prefix admin-panel",
+    "start": "npm run start --prefix admin-panel",
     "postinstall": "npm install --prefix admin-panel"
   },
   "devDependencies": {

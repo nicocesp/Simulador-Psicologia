@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { User, LoginResponse } from '../models/user.model';
+import { decodeJwtPayload, isJwtExpired, isJwtMalformed } from './token.utils';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -31,14 +32,41 @@ export class AuthService {
   login(email: string, password: string) {
     return this.http.post<ApiResponse<LoginResponse>>(`${this.API}/login`, { email, password })
       .pipe(tap(res => {
-        localStorage.setItem(this.TOKEN_KEY, res.data.token);
-        this.currentUser.set(res.data.user);
+        this.saveSession(res.data.token, res.data.user);
       }));
   }
 
+  saveSession(token: string, user: User): void {
+    if (!token || this.isTokenExpired(token)) {
+      this.clearSession();
+      return;
+    }
+    localStorage.setItem(this.TOKEN_KEY, token);
+    this.currentUser.set(user);
+  }
+
+  clearSession(): void {
+    localStorage.removeItem(this.TOKEN_KEY);
+    this.currentUser.set(null);
+  }
+
+  redirectToLogin(): void {
+    this.router.navigate(['/login']);
+  }
+
+  endSession(): void {
+    this.clearSession();
+    this.redirectToLogin();
+  }
+
+  logout() {
+    this.endSession();
+  }
+
   syncCurrentUser(): Observable<User | null> {
-    if (!this.getToken()) {
-      this.currentUser.set(null);
+    const token = this.getToken();
+    if (!token || this.isTokenExpired(token)) {
+      this.clearSession();
       return of(null);
     }
 
@@ -46,16 +74,10 @@ export class AuthService {
       tap(res => this.currentUser.set(this.toUser(res.data))),
       map(() => this.currentUser()),
       catchError(() => {
-        this.logout();
+        this.clearSession();
         return of(null);
       })
     );
-  }
-
-  logout() {
-    localStorage.removeItem(this.TOKEN_KEY);
-    this.currentUser.set(null);
-    this.router.navigate(['/login']);
   }
 
   getToken(): string | null {
@@ -63,29 +85,47 @@ export class AuthService {
   }
 
   isAuthenticated(): boolean {
-    return !!this.getToken();
+    return this.hasUsableToken();
+  }
+
+  hasUsableToken(): boolean {
+    const token = this.getToken();
+    return !!token && !this.isTokenExpired(token);
+  }
+
+  isTokenExpired(token = this.getToken()): boolean {
+    return isJwtExpired(token);
+  }
+
+  isTokenMalformed(token = this.getToken()): boolean {
+    return isJwtMalformed(token);
   }
 
   hasRole(...roles: string[]): boolean {
-    const user = this.currentUser();
+    const user = this.currentUser() ?? this.loadUser();
     return user ? roles.includes(user.role) : false;
+  }
+
+  private saveUserFromToken(token: string): User | null {
+    const payload = decodeJwtPayload(token);
+    if (!payload || !this.isValidRole(payload.role)) return null;
+    return {
+      id: Number(payload.userId),
+      email: String(payload.sub ?? ''),
+      role: payload.role,
+      nombre: '',
+      apellido: ''
+    };
   }
 
   private loadUser(): User | null {
     const token = localStorage.getItem(this.TOKEN_KEY);
-    if (!token) return null;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return {
-        id: payload.userId,
-        email: payload.sub,
-        role: payload.role,
-        nombre: '',
-        apellido: ''
-      };
-    } catch {
-      return null;
-    }
+    if (!token || this.isTokenExpired(token)) return null;
+    return this.saveUserFromToken(token);
+  }
+
+  private isValidRole(role: unknown): role is User['role'] {
+    return role === 'ADMIN' || role === 'PROFESOR' || role === 'ESTUDIANTE';
   }
 
   private toUser(summary: UserSummary): User {

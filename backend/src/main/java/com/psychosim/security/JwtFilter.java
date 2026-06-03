@@ -1,6 +1,7 @@
 package com.psychosim.security;
 
 import com.psychosim.domain.user.UserRepository;
+import com.psychosim.domain.user.User;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,7 +44,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String email = jwtService.extractEmail(token);
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            userRepository.findByEmail(email).ifPresent(user -> {
+            userRepository.findByEmail(email).filter(User::isActivo).ifPresent(user -> {
                 var auth = new UsernamePasswordAuthenticationToken(
                         user,
                         null,
