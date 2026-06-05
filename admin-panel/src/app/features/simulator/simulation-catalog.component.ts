@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { SimulationService } from '../../core/api/simulation.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { SimulationCaseSummary } from '../../core/models/simulation.model';
+import { AttemptCompletionReport, SimulationCaseSummary, StudentAttemptSummary } from '../../core/models/simulation.model';
 
 @Component({
   selector: 'app-simulation-catalog',
@@ -70,8 +70,102 @@ import { SimulationCaseSummary } from '../../core/models/simulation.model';
       @if (!loading() && !cases().length && !error()) {
         <div class="state-card">
           <mat-icon>inventory_2</mat-icon>
-          <span>No hay casos publicados disponibles.</span>
+          <span>
+            <strong>No tienes simulaciones asignadas en este momento.</strong>
+            Cuando tu docente asigne un caso, aparecera aqui para iniciar el entrenamiento.
+          </span>
         </div>
+      }
+
+      @if (isStudent()) {
+        <section class="history-panel liquid-glass" aria-labelledby="attempt-history-title">
+          <div class="history-head">
+            <div>
+              <p class="psy-eyebrow">Historial real</p>
+              <h3 id="attempt-history-title">Historial de intentos</h3>
+            </div>
+            @if (historyLoading()) {
+              <span class="psy-mono">Cargando...</span>
+            }
+          </div>
+
+          @if (!historyLoading() && !history().length) {
+            <div class="state-card">
+              <mat-icon>history</mat-icon>
+              <span>Aun no tienes intentos registrados. Cuando inicies una simulacion, aparecera aqui.</span>
+            </div>
+          }
+
+          <div class="history-list">
+            @for (attempt of history(); track attempt.attemptId) {
+              <article class="history-card">
+                <div>
+                  <strong>{{ attempt.caseTitle }}</strong>
+                  <span>{{ formatDate(attempt.startedAt) }}</span>
+                </div>
+                <div class="history-metrics">
+                  <span>{{ statusLabel(attempt.status) }}</span>
+                  <span>{{ attempt.accumulatedScore }} pts</span>
+                  <span>{{ attempt.adequateDecisions }} adecuadas</span>
+                  <span>{{ attempt.prohibitedDecisions }} alertas eticas</span>
+                  <span>{{ formatDuration(attempt.totalDurationSeconds) }}</span>
+                </div>
+                <div class="history-actions">
+                  @if (attempt.status === 'IN_PROGRESS') {
+                    <button class="psy-button psy-button--primary" type="button" (click)="continueAttempt(attempt)">
+                      <mat-icon>play_arrow</mat-icon>
+                      Continuar
+                    </button>
+                  } @else {
+                    <button class="psy-button psy-button--glass" type="button" (click)="openReport(attempt)" [disabled]="reportLoading()">
+                      <mat-icon>description</mat-icon>
+                      Ver resumen
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      @if (selectedReport(); as report) {
+        <section class="report-panel liquid-glass" aria-labelledby="student-report-title">
+          <div class="history-head">
+            <div>
+              <p class="psy-eyebrow">Reporte final</p>
+              <h3 id="student-report-title">{{ report.caseTitle }}</h3>
+              <p>Resumen formativo. La trazabilidad queda disponible para revision docente; no equivale a diagnostico automatico.</p>
+            </div>
+            <button class="psy-button psy-button--ghost" type="button" (click)="selectedReport.set(null)">Cerrar</button>
+          </div>
+          <div class="report-grid">
+            <span><strong>Estado</strong>{{ statusLabel(report.status) }}</span>
+            <span><strong>Puntaje</strong>{{ report.finalScore }}</span>
+            <span><strong>Estres final</strong>{{ report.finalStress }}%</span>
+            <span><strong>Tiempo total</strong>{{ formatDuration(report.totalDurationSeconds) }}</span>
+            <span><strong>Adecuadas</strong>{{ report.adequateDecisions }}</span>
+            <span><strong>Riesgosas/criticas</strong>{{ report.riskyDecisions + report.inadequateDecisions + report.prohibitedDecisions }}</span>
+            <span><strong>Reflexiones</strong>{{ report.reflectionsCount }}</span>
+          </div>
+          @if (report.phaseDurations.length) {
+            <div class="phase-list">
+              <strong>Tiempo por escenario</strong>
+              @for (phase of report.phaseDurations; track phase.nodeId + '-' + $index) {
+                <span>{{ phase.nodeTitle }}: {{ formatDuration(phase.durationSeconds) }}</span>
+              }
+            </div>
+          }
+          @if (report.recommendations.length) {
+            <ul class="report-list">
+              @for (recommendation of report.recommendations; track recommendation) {
+                <li>{{ recommendation }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="timeline-empty">Recomendaciones pendientes de retroalimentacion docente.</p>
+          }
+        </section>
       }
     </section>
   `,
@@ -164,7 +258,7 @@ import { SimulationCaseSummary } from '../../core/models/simulation.model';
     }
     .state-card {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
       min-height: 72px;
       padding: 18px;
@@ -174,10 +268,110 @@ import { SimulationCaseSummary } from '../../core/models/simulation.model';
       color: var(--psy-muted);
       font-weight: 700;
     }
+    .state-card strong {
+      display: block;
+      color: var(--psy-blue-deep);
+      margin-bottom: 4px;
+    }
     .error-state {
       color: #8F2F3D;
       border-color: rgba(143,47,61,.22);
       background: rgba(143,47,61,.08);
+    }
+    .history-panel,
+    .report-panel {
+      display: grid;
+      gap: 16px;
+      padding: 20px;
+      border-radius: 18px;
+    }
+    .history-head,
+    .history-card,
+    .history-metrics,
+    .history-actions,
+    .report-grid,
+    .phase-list {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .history-head {
+      justify-content: space-between;
+    }
+    .history-head h3 {
+      margin: 0;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: 0;
+    }
+    .history-head p:not(.psy-eyebrow) {
+      margin: 6px 0 0;
+      color: var(--psy-muted);
+      line-height: 1.5;
+    }
+    .history-list {
+      display: grid;
+      gap: 10px;
+    }
+    .history-card {
+      justify-content: space-between;
+      padding: 14px;
+      border: 1px solid var(--psy-border);
+      border-radius: 14px;
+      background: rgba(255,255,255,.74);
+    }
+    .history-card strong,
+    .history-card span {
+      display: block;
+    }
+    .history-card > div:first-child {
+      min-width: 220px;
+      flex: 1 1 240px;
+    }
+    .history-card > div:first-child span {
+      color: var(--psy-muted);
+      font-weight: 700;
+      font-size: .86rem;
+      margin-top: 4px;
+    }
+    .history-metrics span,
+    .report-grid span,
+    .phase-list span {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(79,124,172,.1);
+      color: var(--psy-blue-deep);
+      font-weight: 800;
+      font-size: .84rem;
+    }
+    .report-grid span {
+      display: grid;
+      border-radius: 12px;
+      min-width: 130px;
+    }
+    .report-grid strong {
+      font-size: .74rem;
+      color: var(--psy-muted);
+      text-transform: uppercase;
+    }
+    .phase-list {
+      align-items: flex-start;
+    }
+    .phase-list > strong {
+      width: 100%;
+      color: var(--psy-blue-deep);
+    }
+    .report-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--psy-muted);
+      line-height: 1.55;
+    }
+    .timeline-empty {
+      margin: 0;
+      color: var(--psy-muted);
+      font-weight: 700;
     }
     @media (max-width: 620px) {
       .catalog-hero {
@@ -187,6 +381,10 @@ import { SimulationCaseSummary } from '../../core/models/simulation.model';
         width: 64px;
         height: 64px;
         border-radius: 18px;
+      }
+      .history-card,
+      .history-actions .psy-button {
+        width: 100%;
       }
     }
   `]
@@ -199,6 +397,10 @@ export class SimulationCatalogComponent implements OnInit {
   readonly cases = signal<SimulationCaseSummary[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
+  readonly history = signal<StudentAttemptSummary[]>([]);
+  readonly historyLoading = signal(false);
+  readonly reportLoading = signal(false);
+  readonly selectedReport = signal<AttemptCompletionReport | null>(null);
 
   canPlay() {
     return this.auth.hasRole('ESTUDIANTE', 'ADMIN');
@@ -206,6 +408,10 @@ export class SimulationCatalogComponent implements OnInit {
 
   canEdit() {
     return this.auth.hasRole('ADMIN');
+  }
+
+  isStudent() {
+    return this.auth.hasRole('ESTUDIANTE');
   }
 
   ngOnInit() {
@@ -219,6 +425,9 @@ export class SimulationCatalogComponent implements OnInit {
         this.loading.set(false);
       }
     });
+    if (this.isStudent()) {
+      this.loadHistory();
+    }
   }
 
   start(item: SimulationCaseSummary) {
@@ -227,5 +436,62 @@ export class SimulationCatalogComponent implements OnInit {
 
   openEditor(item: SimulationCaseSummary) {
     this.router.navigate(['/portal/casos', item.caseVersionId, 'editor']);
+  }
+
+  continueAttempt(attempt: StudentAttemptSummary) {
+    this.router.navigate(['/portal/simulador', attempt.caseVersionId]);
+  }
+
+  openReport(attempt: StudentAttemptSummary) {
+    this.reportLoading.set(true);
+    this.simulationService.studentReport(attempt.attemptId).subscribe({
+      next: report => {
+        this.selectedReport.set(report);
+        this.reportLoading.set(false);
+      },
+      error: () => {
+        this.error.set('No pudimos cargar el reporte del intento seleccionado.');
+        this.reportLoading.set(false);
+      }
+    });
+  }
+
+  statusLabel(status: string) {
+    switch (status) {
+      case 'COMPLETED': return 'Finalizado';
+      case 'SAFE_EXITED': return 'Salida segura';
+      case 'IN_PROGRESS': return 'En curso';
+      default: return status || 'Sin estado';
+    }
+  }
+
+  formatDate(value: string | null) {
+    if (!value) return 'Fecha no disponible';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('es-CO', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+  }
+
+  formatDuration(seconds: number | null) {
+    if (seconds == null) return 'No disponible';
+    const minutes = Math.floor(seconds / 60);
+    const rest = seconds % 60;
+    return minutes > 0 ? `${minutes} min ${rest} s` : `${rest} s`;
+  }
+
+  private loadHistory() {
+    this.historyLoading.set(true);
+    this.simulationService.attemptHistory().subscribe({
+      next: history => {
+        this.history.set(history);
+        this.historyLoading.set(false);
+      },
+      error: () => {
+        this.history.set([]);
+        this.historyLoading.set(false);
+      }
+    });
   }
 }

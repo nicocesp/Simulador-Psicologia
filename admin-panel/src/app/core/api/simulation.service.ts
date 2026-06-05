@@ -15,6 +15,7 @@ import {
   RubricEvaluationView,
   SimulationAttemptState,
   SimulationCaseSummary,
+  StudentAttemptSummary,
   ProgressMapState,
   SimulationWorldState,
   ToolUpsertRequest,
@@ -115,6 +116,16 @@ export class SimulationService {
   getCompletionReport(attemptId: string, attemptToken: string) {
     const params = new HttpParams().set('attemptToken', attemptToken);
     return this.http.get<ApiResponse<AttemptCompletionReport>>(`${this.API}/attempts/${attemptId}/completion-report`, { params })
+      .pipe(map(response => response.data));
+  }
+
+  attemptHistory() {
+    return this.http.get<ApiResponse<StudentAttemptSummary[]>>(`${this.API}/attempts/history`)
+      .pipe(map(response => response.data));
+  }
+
+  studentReport(attemptId: string) {
+    return this.http.get<ApiResponse<AttemptCompletionReport>>(`${this.API}/attempts/${attemptId}/student-report`)
       .pipe(map(response => response.data));
   }
 

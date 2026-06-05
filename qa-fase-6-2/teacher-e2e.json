@@ -1,0 +1,79 @@
+{
+  "attemptId": "a5de1cb8-be60-4ce4-8874-fcd0a21e2305",
+  "professorLoginUrl": "http://127.0.0.1:4300/portal/dashboard",
+  "api": {
+    "recentStatus": 403,
+    "recent": null,
+    "traceStatus": 403,
+    "trace": null
+  },
+  "ui": {
+    "hasAttemptId": false,
+    "hasCase": false,
+    "hasUndefined": false,
+    "horizontalOverflow": false,
+    "text": "Saltar al contenido principal\nSIEP\nSistema de Entrenamiento Psicosocial\ndashboard\nDashboard\nSeguimiento formativo\nplay_circle\nSimulador\nSimulación formativa\naccount_tree\nCasos\nCatálogo y versiones\ntimeline\nDocente\nTrazabilidad y rúbricas\ngroups\nGrupos\nCohortes académicas\nanalytics\nReportes\nEvaluación por rúbricas\n\nSIEP · PORTAL ACADÉMICO\n\nPlataforma académica para la simulación, evaluación y trazabilidad de decisiones en casos psicosociales.\naccount_circle\nCuenta institucional\nlogout\n\nPANEL DOCENTE\n\nTrazabilidad y rúbrica evaluativa\n\nRevisa rutas, interacciones, herramientas de apoyo, decisiones, bitácoras y competencias.\n\nIntentos recientes\n\nAún no hay evaluaciones registradas.\n\ntimeline\nSelecciona un intento\n\nEl panel mostrará recorrido, decisiones, herramientas de apoyo y rúbrica."
+  },
+  "logs": [
+    {
+      "type": "requestfailed",
+      "message": "GET https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Poppins:wght@400;500;600;700;800&family=Press+Start+2P&display=swap :: net::ERR_NETWORK_ACCESS_DENIED"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "type": "requestfailed",
+      "message": "GET http://127.0.0.1:4300/api/instructor/attempts/recent :: net::ERR_ABORTED"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "type": "requestfailed",
+      "message": "GET http://127.0.0.1:4300/api/instructor/attempts/a5de1cb8-be60-4ce4-8874-fcd0a21e2305/trace :: net::ERR_ABORTED"
+    },
+    {
+      "type": "requestfailed",
+      "message": "GET https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Poppins:wght@400;500;600;700;800&family=Press+Start+2P&display=swap :: net::ERR_NETWORK_ACCESS_DENIED"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED"
+    }
+  ]
+}

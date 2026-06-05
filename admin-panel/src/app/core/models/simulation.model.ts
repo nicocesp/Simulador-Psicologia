@@ -52,6 +52,8 @@ export interface AttemptCompletionReport {
   finalScore: number;
   finalStress: number;
   metrics: SimulationMetrics;
+  totalDurationSeconds: number | null;
+  phaseDurations: PhaseDuration[];
   adequateDecisions: number;
   riskyDecisions: number;
   inadequateDecisions: number;
@@ -63,6 +65,14 @@ export interface AttemptCompletionReport {
   competencies: string[];
   recommendations: string[];
   summaryMessage: string;
+}
+
+export interface PhaseDuration {
+  nodeId: number;
+  nodeTitle: string;
+  startedAt: string;
+  endedAt: string | null;
+  durationSeconds: number | null;
 }
 
 export interface SimulationNodeState {
@@ -227,6 +237,8 @@ export interface AttemptTrace {
   metrics: SimulationMetrics;
   startedAt: string;
   endedAt: string | null;
+  totalDurationSeconds: number | null;
+  phaseDurations: PhaseDuration[];
   adequateDecisions: number;
   riskyDecisions: number;
   inadequateDecisions: number;
@@ -272,6 +284,21 @@ export interface RecentAttempt {
   accumulatedScore: number;
   stressIndex: number;
   startedAt: string;
+}
+
+export interface StudentAttemptSummary {
+  attemptId: string;
+  caseVersionId: number;
+  caseTitle: string;
+  status: SimulationAttemptState['status'];
+  accumulatedScore: number;
+  adequateDecisions: number;
+  riskyDecisions: number;
+  inadequateDecisions: number;
+  prohibitedDecisions: number;
+  totalDurationSeconds: number | null;
+  startedAt: string;
+  endedAt: string | null;
 }
 
 export interface RubricEvaluationView {

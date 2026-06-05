@@ -58,6 +58,11 @@ export function isGameRoute(url: string): boolean {
             </a>
           }
         </mat-nav-list>
+
+        <a class="sidebar-primary-action" [routerLink]="sidebarPrimaryAction().route" (click)="closeMobileNav()">
+          <mat-icon aria-hidden="true">{{ sidebarPrimaryAction().icon }}</mat-icon>
+          <span>{{ sidebarPrimaryAction().label }}</span>
+        </a>
       </mat-sidenav>
 
       <mat-sidenav-content class="portal-content">
@@ -104,6 +109,10 @@ export function isGameRoute(url: string): boolean {
                   <small>{{ item.caption }}</small>
                 </a>
               }
+              <a class="siep-mobile-nav__primary" [routerLink]="sidebarPrimaryAction().route" (click)="closeMenu()">
+                <mat-icon aria-hidden="true">{{ sidebarPrimaryAction().icon }}</mat-icon>
+                <span>{{ sidebarPrimaryAction().label }}</span>
+              </a>
             </nav>
           </div>
         </section>
@@ -146,25 +155,26 @@ export function isGameRoute(url: string): boolean {
     }
     .portal-sidenav {
       width: 296px;
-      border-right: 2px solid rgba(0, 72, 118, .16);
+      border-right: 2px solid rgba(75, 0, 181, 0.18);
       border-radius: 0 20px 20px 0;
       background:
-        linear-gradient(180deg, rgba(255,255,255,.9), rgba(246,249,252,.92)),
-        repeating-linear-gradient(0deg, transparent 0 17px, rgba(0, 72, 118, .035) 17px 18px);
-      box-shadow: 6px 0 0 rgba(0, 72, 118, .05);
+        linear-gradient(180deg, #2a006b 0%, #4b00b5 42%, #3a0090 100%),
+        repeating-linear-gradient(0deg, transparent 0 17px, rgba(255, 255, 255, 0.04) 17px 18px);
+      box-shadow: 6px 0 0 rgba(42, 0, 107, 0.12);
       padding: 16px 12px;
+      color: #fff;
     }
     .sidenav-header {
       padding: 10px 8px 18px;
       margin-bottom: 8px;
-      border-bottom: 1px solid var(--psy-border);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
     }
     .portal-brand {
       display: inline-flex;
       align-items: center;
       gap: 12px;
       min-height: 54px;
-      color: var(--psy-ink);
+      color: #fff;
     }
     .portal-brand__logo {
       width: 82px;
@@ -179,28 +189,35 @@ export function isGameRoute(url: string): boolean {
     .portal-brand strong,
     .portal-brand small { display: block; line-height: 1.12; }
     .portal-brand strong { font-size: 1.12rem; }
-    .portal-brand small { color: var(--psy-muted); font-size: .78rem; margin-top: 3px; }
+    .portal-brand small { color: rgba(255,255,255,.72); font-size: .78rem; margin-top: 3px; }
     mat-nav-list { display: grid; gap: 6px; }
     a[mat-list-item] {
       min-height: 58px;
       border: 2px solid transparent;
       border-radius: 12px;
-      color: var(--psy-ink);
-      background: rgba(255, 255, 255, 0.44);
+      color: rgba(255,255,255,.92);
+      background: rgba(255, 255, 255, 0.08);
       transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease;
     }
-    a[mat-list-item] mat-icon { color: var(--psy-blue-deep); }
+    a[mat-list-item] mat-icon { color: rgba(255,255,255,.88); }
+    a[mat-list-item] .mdc-list-item__primary-text,
+    a[mat-list-item] .mdc-list-item__secondary-text {
+      color: inherit !important;
+    }
+    a[mat-list-item] .mdc-list-item__secondary-text {
+      opacity: 0.72;
+    }
     a[mat-list-item]:hover {
-      border-color: rgba(0, 72, 118, 0.12);
-      background: rgba(255, 255, 255, 0.78);
-      box-shadow: 3px 3px 0 rgba(0, 72, 118, 0.06);
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.12);
       transform: translate(-1px, -1px);
     }
     .active-link {
       position: relative;
-      background: rgba(232, 238, 243, 0.95) !important;
-      border: 2px solid rgba(119, 86, 167, 0.28) !important;
-      box-shadow: 4px 4px 0 rgba(0, 72, 118, 0.1);
+      background: rgba(255, 255, 255, 0.18) !important;
+      border: 2px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.14);
     }
     .active-link::before {
       content: '';
@@ -211,10 +228,37 @@ export function isGameRoute(url: string): boolean {
       height: 28px;
       transform: translateY(-50%);
       border-radius: 2px;
-      background: #7756a7;
+      background: #fff;
     }
     .active-link mat-icon {
-      color: #7756a7 !important;
+      color: #fff !important;
+    }
+    .sidebar-primary-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 2px solid rgba(255,255,255,.28);
+      border-radius: 12px;
+      background: #fff;
+      color: #2a006b;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 800;
+      box-shadow: 4px 4px 0 rgba(0,0,0,.14);
+      transition: transform 160ms ease;
+    }
+    .sidebar-primary-action:hover,
+    .sidebar-primary-action:focus-visible {
+      transform: translate(-1px, -1px);
+      outline: 2px solid rgba(255,255,255,.5);
+      outline-offset: 2px;
+    }
+    .sidebar-primary-action mat-icon {
+      color: #4b00b5;
     }
     .portal-content { min-height: 100vh; }
     .siep-menu-trigger,
@@ -480,6 +524,25 @@ export function isGameRoute(url: string): boolean {
     .siep-mobile-nav__links a.active span {
       color: #7756a7;
     }
+    .siep-mobile-nav__primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 54px;
+      margin-top: 6px;
+      padding: 12px 14px;
+      border: 2px solid rgba(75, 0, 181, 0.24);
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4b00b5, #2a006b);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 900;
+      box-shadow: 4px 4px 0 rgba(42, 0, 107, 0.18);
+    }
+    .siep-mobile-nav__primary mat-icon {
+      color: #fff;
+    }
     .siep-mobile-nav-backdrop {
       position: fixed;
       inset: 0;
@@ -602,6 +665,17 @@ export class ShellComponent implements OnDestroy {
     const role = this.auth.currentUser()?.role;
     if (!role) return this.navItems;
     return this.navItems.filter(item => item.roles.includes(role));
+  });
+
+  readonly sidebarPrimaryAction = computed(() => {
+    const role = this.auth.currentUser()?.role;
+    if (role === 'ADMIN') {
+      return { label: 'Gestionar usuarios', route: '/portal/admin/usuarios', icon: 'manage_accounts' };
+    }
+    if (role === 'PROFESOR') {
+      return { label: 'Revisar intentos', route: '/portal/docente/trazabilidad', icon: 'timeline' };
+    }
+    return { label: 'Continuar simulación', route: '/portal/simulador', icon: 'play_arrow' };
   });
 
   private readonly routerSub: Subscription;

@@ -21,8 +21,9 @@ public class ReporteController {
     private final ReporteService reporteService;
 
     @GetMapping("/dashboard")
-    public ResponseEntity<ApiResponse<ReporteService.DashboardDTO>> dashboard() {
-        return ResponseEntity.ok(ApiResponse.ok(reporteService.getDashboard()));
+    public ResponseEntity<ApiResponse<ReporteService.DashboardDTO>> dashboard(
+            @AuthenticationPrincipal User usuario) {
+        return ResponseEntity.ok(ApiResponse.ok(reporteService.getDashboard(usuario)));
     }
 
     @GetMapping("/grupo/{grupoId}")

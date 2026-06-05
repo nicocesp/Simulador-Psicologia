@@ -1,6 +1,8 @@
 package com.psychosim.simulation.web;
 
 import com.psychosim.domain.user.User;
+import com.psychosim.domain.user.UserRole;
+import com.psychosim.shared.ApiPathPatterns;
 import com.psychosim.shared.ApiResponse;
 import com.psychosim.simulation.application.InstructorSimulationService;
 import com.psychosim.simulation.web.SimulationDtos.AttemptTrace;
@@ -35,7 +37,7 @@ public class InstructorSimulationController {
         return ResponseEntity.ok(ApiResponse.ok(instructorSimulationService.recentAttempts(instructor)));
     }
 
-    @GetMapping("/attempts/{attemptId}/trace")
+    @GetMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/trace")
     @PreAuthorize("hasAnyRole('PROFESOR','ADMIN')")
     public ResponseEntity<ApiResponse<AttemptTrace>> trace(
             @PathVariable UUID attemptId,
@@ -43,7 +45,7 @@ public class InstructorSimulationController {
         return ResponseEntity.ok(ApiResponse.ok(instructorSimulationService.trace(attemptId, instructor)));
     }
 
-    @GetMapping("/attempts/{attemptId}/rubric-evaluation")
+    @GetMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/rubric-evaluation")
     @PreAuthorize("hasAnyRole('PROFESOR','ADMIN')")
     public ResponseEntity<ApiResponse<RubricEvaluationView>> rubric(
             @PathVariable UUID attemptId,
@@ -51,7 +53,7 @@ public class InstructorSimulationController {
         return ResponseEntity.ok(ApiResponse.ok(instructorSimulationService.rubric(attemptId, instructor)));
     }
 
-    @PostMapping("/attempts/{attemptId}/rubric-evaluation")
+    @PostMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/rubric-evaluation")
     @PreAuthorize("hasAnyRole('PROFESOR','ADMIN')")
     public ResponseEntity<ApiResponse<RubricEvaluationView>> saveRubric(
             @PathVariable UUID attemptId,

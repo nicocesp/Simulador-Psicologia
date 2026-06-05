@@ -1,0 +1,66 @@
+{
+  "result": {
+    "hasAttemptId": false,
+    "hasCase": true,
+    "hasCompleted": true,
+    "hasDecisions": true,
+    "hasReflections": true,
+    "hasUndefined": false,
+    "horizontalOverflow": false,
+    "text": "Saltar al contenido principal\nSIEP\nSistema de Entrenamiento Psicosocial\ndashboard\nDashboard\nSeguimiento formativo\nplay_circle\nSimulador\nSimulación formativa\naccount_tree\nCasos\nCatálogo y versiones\ntimeline\nDocente\nTrazabilidad y rúbricas\ngroups\nGrupos\nCohortes académicas\nanalytics\nReportes\nEvaluación por rúbricas\nmanage_accounts\nUsuarios\nAdministración y roles\n\nSIEP · PORTAL ACADÉMICO\n\nPlataforma académica para la simulación, evaluación y trazabilidad de decisiones en casos psicosociales.\naccount_circle\nCuenta institucional\nlogout\n\nPANEL DOCENTE\n\nTrazabilidad y rúbrica evaluativa\n\nRevisa rutas, interacciones, herramientas de apoyo, decisiones, bitácoras y competencias.\n\nIntentos recientes\nEstudiante-3\nViolencia Familiar y Tentativa de Feminicidio\nCOMPLETED · 50 pts\nEstudiante-3\nViolencia Familiar y Tentativa de Feminicidio\nSAFE_EXITED · 0 pts\nEstudiante-1\nViolencia Familiar y Tentativa de Feminicidio\nIN_PROGRESS · -80 pts\nEstudiante-3\nViolencia Familiar y Tentativa de Feminicidio\nSAFE_EXITED · 0 pts\nEstudiante-1\nViolencia Familiar y Tentativa de Feminicidio\nSAFE_EXITED · 0 pts\nEstudiante-1\nViolencia Familiar y Tentativa de Feminicidio\nSAFE_EXITED · 0 pts\n\nESTUDIANTE-3\n\nViolencia Familiar y Tentativa de Feminicidio\n\nCOMPLETED · Puntaje 50 · Estrés 0%\n\nInicio: 2026-06-03T20:13:35.148464 · Fin: 2026-06-03T20:13:56.584127\n\nConfianza 100% · Riesgo 25%\n\nAdecuadas 5 · Riesgosas 0 · Inadecuadas 0 · Alertas 0\n\nLínea de tiempo\ntimeline\nATTEMPT_STARTED\n\nIntento iniciado\n\n2026-06-03T20:13:35.151139\ntimeline\nNODE_ENTERED\n\nNodo inicial\n\n2026-06-03T20:13:35.156923\ntimeline\nMAP_INTERACTION_OPENED\n\nContener y estabilizar\n\n2026-06-03T20:13:37.109\nedit_note\nREFLECTION_SAVED\n\nBitacora registrada\n\n2026-06-03T20:13:37.960439\nbolt\nDECISION_SELECTED · ADEQUATE\n\nDecisión adecuada: fortaleciste "
+  },
+  "logs": [
+    {
+      "type": "requestfailed",
+      "message": "GET https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Poppins:wght@400;500;600;700;800&family=Press+Start+2P&display=swap :: net::ERR_NETWORK_ACCESS_DENIED"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "requestfailed",
+      "message": "GET http://127.0.0.1:4300/api/reportes/dashboard :: net::ERR_ABORTED"
+    },
+    {
+      "type": "requestfailed",
+      "message": "GET http://127.0.0.1:4300/@ng/component?c=src%2Fapp%2Ffeatures%2Fdashboard%2Fdashboard.component.ts%40DashboardComponent&t=1780517859620 :: net::ERR_ABORTED"
+    },
+    {
+      "type": "requestfailed",
+      "message": "GET https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Poppins:wght@400;500;600;700;800&family=Press+Start+2P&display=swap :: net::ERR_NETWORK_ACCESS_DENIED"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED"
+    }
+  ]
+}

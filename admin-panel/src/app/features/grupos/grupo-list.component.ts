@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { GrupoService, Grupo } from '../../core/api/grupo.service';
+import { mapAgregarEstudianteError } from '../../core/api/grupo-error.utils';
 
 @Component({
   selector: 'app-grupo-list',
@@ -99,8 +101,8 @@ import { GrupoService, Grupo } from '../../core/api/grupo.service';
               <mat-label>Email del estudiante</mat-label>
               <input matInput formControlName="email" type="email">
             </mat-form-field>
-            <button class="psy-button psy-button--primary" type="submit" [disabled]="estudianteForm.invalid">
-              Agregar
+            <button class="psy-button psy-button--primary" type="submit" [disabled]="estudianteForm.invalid || agregandoEstudiante()">
+              {{ agregandoEstudiante() ? 'Agregando…' : 'Agregar' }}
             </button>
             <button class="psy-button psy-button--ghost" type="button" (click)="grupoSeleccionado.set(null)">
               Cancelar
@@ -140,6 +142,7 @@ export class GrupoListComponent implements OnInit {
   mensajeEsError = signal(false);
   loading = signal(true);
   saving = signal(false);
+  agregandoEstudiante = signal(false);
   error = signal('');
   cols = ['nombre', 'codigo', 'estudiantes', 'acciones'];
 
@@ -190,22 +193,30 @@ export class GrupoListComponent implements OnInit {
   }
 
   confirmarAgregar() {
-    if (this.estudianteForm.invalid) {
-      this.estudianteForm.markAllAsTouched();
-      this.mensajeEstudiante.set('Revisa el correo del estudiante.');
-      this.mensajeEsError.set(true);
+    if (this.estudianteForm.invalid || this.agregandoEstudiante()) {
+      if (this.estudianteForm.invalid) {
+        this.estudianteForm.markAllAsTouched();
+        this.mensajeEstudiante.set('Revisa el correo del estudiante.');
+        this.mensajeEsError.set(true);
+      }
       return;
     }
     const { email } = this.estudianteForm.value;
+    this.agregandoEstudiante.set(true);
+    this.mensajeEstudiante.set('');
+    this.mensajeEsError.set(false);
     this.grupoService.agregarEstudiante(this.grupoSeleccionado()!, email!).subscribe({
       next: () => {
         this.mensajeEstudiante.set('Estudiante agregado correctamente.');
         this.mensajeEsError.set(false);
+        this.estudianteForm.reset();
+        this.agregandoEstudiante.set(false);
         this.cargar();
       },
-      error: () => {
-        this.mensajeEstudiante.set('No fue posible agregar al estudiante. Verifica el correo.');
+      error: (err: HttpErrorResponse) => {
+        this.mensajeEstudiante.set(mapAgregarEstudianteError(err));
         this.mensajeEsError.set(true);
+        this.agregandoEstudiante.set(false);
       }
     });
   }

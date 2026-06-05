@@ -31,6 +31,7 @@ import com.psychosim.simulation.web.SimulationDtos.ProgressMapNode;
 import com.psychosim.simulation.web.SimulationDtos.ProgressMapState;
 import com.psychosim.simulation.web.SimulationDtos.ReflectionSaved;
 import com.psychosim.simulation.web.SimulationDtos.SimulationMetrics;
+import com.psychosim.simulation.web.SimulationDtos.StudentAttemptSummary;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -180,6 +181,22 @@ public class SimulationGameService {
         return completionReportBuilder.build(attempt, eventRepository.findByAttemptIdOrderByOccurredAt(attemptId));
     }
 
+    @Transactional(readOnly = true)
+    public List<StudentAttemptSummary> attemptHistory(User actor) {
+        return attemptRepository.findHistoryByStudentId(actor.getId()).stream()
+                .map(this::toStudentAttemptSummary)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public AttemptCompletionReport studentReport(UUID attemptId, User actor) {
+        SimulationAttemptEntity attempt = requireOwnedAttempt(attemptId, actor);
+        if (attempt.getStatus() == AttemptStatus.IN_PROGRESS) {
+            throw new IllegalArgumentException("El intento aun esta en progreso");
+        }
+        return completionReportBuilder.build(attempt, eventRepository.findByAttemptIdOrderByOccurredAt(attemptId));
+    }
+
     @Auditable(action = "DECISION_SELECTED", resourceType = "ATTEMPT")
     @Transactional
     public AttemptState chooseDecision(UUID attemptId, String attemptToken, Long decisionOptionId, User actor) {
@@ -310,6 +327,36 @@ public class SimulationGameService {
             throw new AccessDeniedException("No tiene acceso a este intento");
         }
         return attempt;
+    }
+
+    private SimulationAttemptEntity requireOwnedAttempt(UUID attemptId, User actor) {
+        SimulationAttemptEntity attempt = attemptRepository.findById(attemptId)
+                .orElseThrow(() -> new EntityNotFoundException("Intento no encontrado"));
+        boolean owner = attempt.getStudent().getId().equals(actor.getId());
+        boolean admin = actor.getRole() == UserRole.ADMIN;
+        if (!owner && !admin) {
+            throw new AccessDeniedException("No tiene acceso a este intento");
+        }
+        return attempt;
+    }
+
+    private StudentAttemptSummary toStudentAttemptSummary(SimulationAttemptEntity attempt) {
+        var events = eventRepository.findByAttemptIdOrderByOccurredAt(attempt.getId());
+        var report = completionReportBuilder.build(attempt, events);
+        return new StudentAttemptSummary(
+                attempt.getId(),
+                attempt.getCaseVersion().getId(),
+                attempt.getCaseVersion().getSimulationCase().getTitle(),
+                attempt.getStatus().name(),
+                attempt.getAccumulatedScore(),
+                report.adequateDecisions(),
+                report.riskyDecisions(),
+                report.inadequateDecisions(),
+                report.prohibitedDecisions(),
+                report.totalDurationSeconds(),
+                attempt.getStartedAt().format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+                attempt.getEndedAt() == null ? null : attempt.getEndedAt().format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+        );
     }
 
     private AttemptState toAttemptState(SimulationAttemptEntity attempt, String rawToken, Feedback feedback) {

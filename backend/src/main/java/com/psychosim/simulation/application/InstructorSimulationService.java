@@ -90,6 +90,8 @@ public class InstructorSimulationService {
                 completionReportBuilder.toMetrics(attempt),
                 attempt.getStartedAt().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                 attempt.getEndedAt() == null ? null : attempt.getEndedAt().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+                report.totalDurationSeconds(),
+                report.phaseDurations(),
                 report.adequateDecisions(),
                 report.riskyDecisions(),
                 report.inadequateDecisions(),
@@ -154,6 +156,7 @@ public class InstructorSimulationService {
         evaluation = evaluationRepository.save(evaluation);
 
         scoreRepository.deleteByRubricEvaluationId(evaluation.getId());
+        scoreRepository.flush();
         for (CriterionScoreInput input : request.scores()) {
             RubricCriterionEntity criterion = criterionRepository.findById(input.criterionId())
                     .orElseThrow(() -> new EntityNotFoundException("Criterio no encontrado"));
@@ -213,6 +216,7 @@ public class InstructorSimulationService {
     private List<Long> studentIdsForInstructor(User instructor) {
         return grupoRepository.findByProfesorIdAndActivoTrue(instructor.getId()).stream()
                 .flatMap(grupo -> grupo.getEstudiantes().stream())
+                .filter(student -> student.getRole() == UserRole.ESTUDIANTE)
                 .map(User::getId)
                 .distinct()
                 .toList();

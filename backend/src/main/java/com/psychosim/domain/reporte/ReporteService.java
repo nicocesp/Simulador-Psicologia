@@ -132,7 +132,10 @@ public class ReporteService {
     }
 
     private ReporteSimulacionGrupoDTO buildSimulationReport(Grupo grupo, Long caseVersionId) {
-        List<Long> studentIds = grupo.getEstudiantes().stream().map(User::getId).toList();
+        List<Long> studentIds = grupo.getEstudiantes().stream()
+                .filter(student -> student.getRole() == UserRole.ESTUDIANTE)
+                .map(User::getId)
+                .toList();
         if (studentIds.isEmpty()) {
             return emptySimulationReport();
         }
@@ -304,6 +307,14 @@ public class ReporteService {
 
     @Transactional(readOnly = true)
     public DashboardDTO getDashboard() {
+        return getDashboard(null);
+    }
+
+    @Transactional(readOnly = true)
+    public DashboardDTO getDashboard(User usuario) {
+        if (usuario != null && usuario.getRole() == UserRole.PROFESOR) {
+            return getDashboardForProfessor(usuario);
+        }
         LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
 
         long sesionesCompletadasHoy = sesionRepository.countCompletadasHoy();
@@ -362,6 +373,88 @@ public class ReporteService {
                 attemptEventRepository.countAllDecisionsByClassification(DecisionClassification.RISKY),
                 attemptEventRepository.countAllDecisionsByClassification(DecisionClassification.INADEQUATE),
                 attemptEventRepository.countProhibitedDecisions(),
+                ultimosIntentos,
+                intentosRecientes
+        );
+    }
+
+    private List<Long> studentIdsForProfessor(User profesor) {
+        return grupoRepository.findByProfesorIdAndActivoTrue(profesor.getId()).stream()
+                .flatMap(grupo -> grupo.getEstudiantes().stream())
+                .filter(student -> student.getRole() == UserRole.ESTUDIANTE)
+                .map(User::getId)
+                .distinct()
+                .toList();
+    }
+
+    private DashboardDTO getDashboardForProfessor(User profesor) {
+        LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
+        List<Long> studentIds = studentIdsForProfessor(profesor);
+        if (studentIds.isEmpty()) {
+            return new DashboardDTO(0, 0, 0, List.of(), 0, 0, 0, 0, 0, 0, 0, List.of(), List.of());
+        }
+
+        long sesionesCompletadasHoy = sesionRepository.countCompletadasEntreForStudents(
+                startOfDay, startOfDay.plusDays(1), studentIds);
+        long simulacionesCompletadasHoy = simulationAttemptRepository.countCompletedSinceForStudents(startOfDay, studentIds);
+        long simulacionesEnProgreso = simulationAttemptRepository.countByStatusInAndStudent_IdIn(
+                List.of(AttemptStatus.IN_PROGRESS), studentIds);
+        long simulacionesCompletadas = simulationAttemptRepository.countByStatusInAndStudent_IdIn(
+                List.of(AttemptStatus.COMPLETED, AttemptStatus.SAFE_EXITED), studentIds);
+
+        double puntajePromedioLegacy = sesionRepository.avgPuntajeForStudents(studentIds) != null
+                ? sesionRepository.avgPuntajeForStudents(studentIds) : 0;
+        double puntajePromedioSimulacion = simulationAttemptRepository.averageCompletedScoreForStudents(studentIds) != null
+                ? simulationAttemptRepository.averageCompletedScoreForStudents(studentIds) : 0;
+
+        var ultimasSesiones = sesionRepository.findCompletadasOrdenadasForStudents(
+                        studentIds, org.springframework.data.domain.PageRequest.of(0, 10)).stream()
+                .map(s -> new SesionResumenDTO(
+                        s.getId(), s.getCaso().getTitulo(),
+                        s.getEstudiante().getNombreCompleto(),
+                        s.getPuntajeTotal(), s.isCompletado()
+                )).toList();
+
+        var ultimosIntentos = simulationAttemptRepository.findByStudent_IdInOrderByStartedAtDesc(studentIds).stream()
+                .filter(attempt -> attempt.getStudent().getRole() == UserRole.ESTUDIANTE)
+                .limit(10)
+                .map(this::toSimulacionResumen)
+                .toList();
+
+        var intentosRecientes = Stream.concat(
+                        ultimasSesiones.stream().map(s -> new IntentoRecienteDTO(
+                                "legacy-" + s.id(),
+                                s.casoTitulo(),
+                                s.estudiante(),
+                                s.puntaje(),
+                                s.completado() ? "COMPLETADO" : "EN_PROGRESO",
+                                "LEGACY"
+                        )),
+                        ultimosIntentos.stream().map(s -> new IntentoRecienteDTO(
+                                s.id(),
+                                s.casoTitulo(),
+                                s.estudiante(),
+                                s.puntaje(),
+                                s.estado(),
+                                "SIMULATION"
+                        ))
+                )
+                .sorted(Comparator.comparing(IntentoRecienteDTO::puntaje).reversed())
+                .limit(10)
+                .toList();
+
+        return new DashboardDTO(
+                sesionesCompletadasHoy + simulacionesCompletadasHoy,
+                simulacionesCompletadasHoy,
+                puntajePromedioSimulacion > 0 ? puntajePromedioSimulacion : puntajePromedioLegacy,
+                ultimasSesiones,
+                simulacionesCompletadas,
+                simulacionesEnProgreso,
+                puntajePromedioSimulacion,
+                attemptEventRepository.countDecisionsByClassificationForStudents(DecisionClassification.ADEQUATE, studentIds),
+                attemptEventRepository.countDecisionsByClassificationForStudents(DecisionClassification.RISKY, studentIds),
+                attemptEventRepository.countDecisionsByClassificationForStudents(DecisionClassification.INADEQUATE, studentIds),
+                attemptEventRepository.countProhibitedDecisionsForStudents(studentIds),
                 ultimosIntentos,
                 intentosRecientes
         );

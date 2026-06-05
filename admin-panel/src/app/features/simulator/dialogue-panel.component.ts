@@ -45,7 +45,16 @@ const TYPEWRITER_INTERVAL_MS = Math.round(1000 / CHARS_PER_SEC); // ~45ms
                   [attr.aria-label]="choice.text + (choice.isRecommended ? ' (recomendada)' : '') + (choice.isProhibited ? ' (contraindicada)' : '')"
                   (mouseenter)="onChoiceHover()"
                   (click)="handleChoice(choice)">
-                  {{ choice.text }}
+                  <span class="choice-btn__icon" aria-hidden="true"></span>
+                  <span class="choice-btn__body">
+                    <span class="choice-btn__label">{{ choice.text }}</span>
+                    @if (choice.isRecommended) {
+                      <span class="choice-btn__meta">Recomendada</span>
+                    }
+                    @if (choice.isProhibited) {
+                      <span class="choice-btn__meta">Contraindicada</span>
+                    }
+                  </span>
                 </button>
               }
             </div>
@@ -143,25 +152,83 @@ const TYPEWRITER_INTERVAL_MS = Math.round(1000 / CHARS_PER_SEC); // ~45ms
     .cursor--done { display: none; }
 
     .choices {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
       margin-top: 4px;
     }
     .choice-btn {
-      padding: 7px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(79,163,165,.35);
-      background: rgba(79,163,165,.08);
-      color: rgba(232,240,244,.88);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      min-height: 64px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 2px solid rgba(79,163,165,.32);
+      background: rgba(255,255,255,.06);
+      color: rgba(232,240,244,.9);
       font: inherit;
       font-size: .82rem;
+      line-height: 1.35;
+      text-align: left;
       cursor: pointer;
-      transition: border-color 140ms ease, background 140ms ease;
+      box-shadow: 4px 4px 0 rgba(79,163,165,.08);
+      transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
     }
     .choice-btn:hover {
-      border-color: rgba(79,163,165,.65);
-      background: rgba(79,163,165,.18);
+      transform: translateY(-1px);
+      border-color: rgba(79,163,165,.7);
+      background: rgba(79,163,165,.14);
+    }
+    .choice-btn:focus-visible {
+      outline: 3px solid rgba(157,192,232,.45);
+      outline-offset: 3px;
+    }
+    .choice-btn__icon {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(79,163,165,.12);
+      color: #9dc0e8;
+    }
+    .choice-btn__icon::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+    }
+    .choice-btn--recommended .choice-btn__icon::before {
+      width: 12px;
+      height: 7px;
+      border-top: 0;
+      border-right: 0;
+      border-radius: 0;
+      transform: rotate(-45deg);
+    }
+    .choice-btn--prohibited .choice-btn__icon::before {
+      content: '!';
+      width: auto;
+      height: auto;
+      border: 0;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .choice-btn__body { display: grid; gap: 5px; min-width: 0; }
+    .choice-btn__label { display: block; }
+    .choice-btn__meta {
+      width: fit-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      font-size: .66rem;
+      font-weight: 900;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      opacity: .85;
     }
     .choice-btn--recommended {
       border-color: rgba(59,130,246,.5);

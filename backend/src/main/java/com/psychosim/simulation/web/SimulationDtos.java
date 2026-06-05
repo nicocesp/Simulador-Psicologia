@@ -116,6 +116,8 @@ public final class SimulationDtos {
             int finalScore,
             int finalStress,
             SimulationMetrics metrics,
+            Long totalDurationSeconds,
+            List<PhaseDuration> phaseDurations,
             int adequateDecisions,
             int riskyDecisions,
             int inadequateDecisions,
@@ -127,6 +129,15 @@ public final class SimulationDtos {
             List<String> competencies,
             List<String> recommendations,
             String summaryMessage
+    ) {
+    }
+
+    public record PhaseDuration(
+            Long nodeId,
+            String nodeTitle,
+            String startedAt,
+            String endedAt,
+            Long durationSeconds
     ) {
     }
 
@@ -283,6 +294,8 @@ public final class SimulationDtos {
             SimulationMetrics metrics,
             String startedAt,
             String endedAt,
+            Long totalDurationSeconds,
+            List<PhaseDuration> phaseDurations,
             int adequateDecisions,
             int riskyDecisions,
             int inadequateDecisions,
@@ -321,6 +334,22 @@ public final class SimulationDtos {
             int accumulatedScore,
             int stressIndex,
             String startedAt
+    ) {
+    }
+
+    public record StudentAttemptSummary(
+            UUID attemptId,
+            Long caseVersionId,
+            String caseTitle,
+            String status,
+            int accumulatedScore,
+            int adequateDecisions,
+            int riskyDecisions,
+            int inadequateDecisions,
+            int prohibitedDecisions,
+            Long totalDurationSeconds,
+            String startedAt,
+            String endedAt
     ) {
     }
 

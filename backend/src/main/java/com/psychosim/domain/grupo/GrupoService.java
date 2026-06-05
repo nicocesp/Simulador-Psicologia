@@ -3,8 +3,10 @@ package com.psychosim.domain.grupo;
 import com.psychosim.domain.user.User;
 import com.psychosim.domain.user.UserRepository;
 import com.psychosim.domain.user.UserRole;
+import com.psychosim.shared.ConflictException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,19 +38,44 @@ public class GrupoService {
     }
 
     @Transactional
-    public GrupoDTO agregarEstudiante(Long grupoId, String email, User profesor) {
+    public GrupoDTO agregarEstudiante(Long grupoId, String email, User actor) {
         Grupo grupo = grupoRepository.findById(grupoId)
-                .orElseThrow(() -> new EntityNotFoundException("Grupo no encontrado: " + grupoId));
-        if (!grupo.getProfesor().getId().equals(profesor.getId())) {
-            throw new IllegalArgumentException("No tiene permiso sobre este grupo");
+                .orElseThrow(() -> new EntityNotFoundException("Grupo no encontrado"));
+        validarAccesoGrupo(grupo, actor);
+
+        String normalizedEmail = email == null ? "" : email.trim();
+        if (normalizedEmail.isBlank()) {
+            throw new IllegalArgumentException("El correo es obligatorio");
         }
-        User estudiante = userRepository.findByEmail(email)
-                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado: " + email));
+
+        User estudiante = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new EntityNotFoundException("No existe un usuario con ese correo."));
         if (estudiante.getRole() != UserRole.ESTUDIANTE) {
-            throw new IllegalArgumentException("El usuario no tiene rol de estudiante");
+            throw new IllegalArgumentException("El usuario existe, pero no tiene rol estudiante.");
         }
+        if (!estudiante.isActivo()) {
+            throw new IllegalArgumentException("El usuario está inactivo.");
+        }
+        boolean alreadyMember = grupo.getEstudiantes().stream()
+                .anyMatch(member -> member.getId().equals(estudiante.getId()));
+        if (alreadyMember) {
+            throw new ConflictException("El estudiante ya pertenece a este grupo.");
+        }
+
         grupo.getEstudiantes().add(estudiante);
         return GrupoDTO.from(grupoRepository.save(grupo));
+    }
+
+    private void validarAccesoGrupo(Grupo grupo, User actor) {
+        if (actor.getRole() == UserRole.ADMIN) {
+            return;
+        }
+        if (actor.getRole() == UserRole.PROFESOR
+                && grupo.isActivo()
+                && grupo.getProfesor().getId().equals(actor.getId())) {
+            return;
+        }
+        throw new AccessDeniedException("No tiene permisos para modificar este grupo");
     }
 
     public record GrupoDTO(Long id, String nombre, String codigo, int totalEstudiantes) {

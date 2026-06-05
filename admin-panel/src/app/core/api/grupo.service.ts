@@ -9,7 +9,7 @@ export interface Grupo {
   totalEstudiantes: number;
 }
 
-interface ApiResponse<T> { data: T; }
+interface ApiResponse<T> { data: T; message?: string | null; success?: boolean; }
 
 @Injectable({ providedIn: 'root' })
 export class GrupoService {

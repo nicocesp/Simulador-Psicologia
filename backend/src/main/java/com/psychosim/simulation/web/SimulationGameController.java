@@ -1,6 +1,7 @@
 package com.psychosim.simulation.web;
 
 import com.psychosim.domain.user.User;
+import com.psychosim.shared.ApiPathPatterns;
 import com.psychosim.shared.ApiResponse;
 import com.psychosim.simulation.application.SimulationGameService;
 import com.psychosim.simulation.application.SimulationWorldService;
@@ -13,6 +14,7 @@ import com.psychosim.simulation.web.SimulationDtos.ReflectionSaved;
 import com.psychosim.simulation.web.SimulationDtos.SafeExitRequest;
 import com.psychosim.simulation.web.SimulationDtos.SelectDecisionRequest;
 import com.psychosim.simulation.web.SimulationDtos.StartAttemptRequest;
+import com.psychosim.simulation.web.SimulationDtos.StudentAttemptSummary;
 import com.psychosim.simulation.web.SimulationDtos.UpdateWorldStateRequest;
 import com.psychosim.simulation.web.SimulationDtos.ToolUseResult;
 import com.psychosim.simulation.web.SimulationDtos.UseToolRequest;
@@ -72,7 +74,24 @@ public class SimulationGameController {
                 .orElse(ResponseEntity.noContent().build());
     }
 
-    @GetMapping("/attempts/{attemptId}")
+    @GetMapping("/attempts/history")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
+    public ResponseEntity<ApiResponse<List<StudentAttemptSummary>>> attemptHistory(
+            @AuthenticationPrincipal User user
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(simulationGameService.attemptHistory(user)));
+    }
+
+    @GetMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/student-report")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
+    public ResponseEntity<ApiResponse<SimulationDtos.AttemptCompletionReport>> studentReport(
+            @PathVariable UUID attemptId,
+            @AuthenticationPrincipal User user
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(simulationGameService.studentReport(attemptId, user)));
+    }
+
+    @GetMapping(ApiPathPatterns.SIMULATION_ATTEMPT)
     @PreAuthorize("hasAnyRole('ESTUDIANTE','PROFESOR','ADMIN')")
     public ResponseEntity<ApiResponse<AttemptState>> attempt(
             @PathVariable UUID attemptId,
@@ -82,7 +101,7 @@ public class SimulationGameController {
         return ResponseEntity.ok(ApiResponse.ok(simulationGameService.getAttempt(attemptId, attemptToken, user)));
     }
 
-    @GetMapping("/attempts/{attemptId}/completion-report")
+    @GetMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/completion-report")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','PROFESOR','ADMIN')")
     public ResponseEntity<ApiResponse<SimulationDtos.AttemptCompletionReport>> completionReport(
             @PathVariable UUID attemptId,
@@ -92,7 +111,7 @@ public class SimulationGameController {
         return ResponseEntity.ok(ApiResponse.ok(simulationGameService.getCompletionReport(attemptId, attemptToken, user)));
     }
 
-    @GetMapping("/attempts/{attemptId}/progress-map")
+    @GetMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/progress-map")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','PROFESOR','ADMIN')")
     public ResponseEntity<ApiResponse<SimulationDtos.ProgressMapState>> progressMap(
             @PathVariable UUID attemptId,
@@ -102,7 +121,7 @@ public class SimulationGameController {
         return ResponseEntity.ok(ApiResponse.ok(simulationGameService.getProgressMap(attemptId, attemptToken, user)));
     }
 
-    @PostMapping("/attempts/{attemptId}/decisions")
+    @PostMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/decisions")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','ADMIN')")
     public ResponseEntity<ApiResponse<AttemptState>> choose(
             @PathVariable UUID attemptId,
@@ -117,7 +136,7 @@ public class SimulationGameController {
         )));
     }
 
-    @PostMapping("/attempts/{attemptId}/reflections")
+    @PostMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/reflections")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','ADMIN')")
     public ResponseEntity<ApiResponse<ReflectionSaved>> reflection(
             @PathVariable UUID attemptId,
@@ -133,7 +152,7 @@ public class SimulationGameController {
         )));
     }
 
-    @GetMapping("/attempts/{attemptId}/world")
+    @GetMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/world")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','PROFESOR','ADMIN')")
     public ResponseEntity<ApiResponse<WorldState>> world(
             @PathVariable UUID attemptId,
@@ -143,7 +162,7 @@ public class SimulationGameController {
         return ResponseEntity.ok(ApiResponse.ok(simulationWorldService.getWorld(attemptId, attemptToken, user)));
     }
 
-    @PatchMapping("/attempts/{attemptId}/world-state")
+    @PatchMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/world-state")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','ADMIN')")
     public ResponseEntity<ApiResponse<WorldState>> updateWorldState(
             @PathVariable UUID attemptId,
@@ -159,7 +178,7 @@ public class SimulationGameController {
         )));
     }
 
-    @PostMapping("/attempts/{attemptId}/interactions/{interactionKey}")
+    @PostMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/interactions/{interactionKey}")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','ADMIN')")
     public ResponseEntity<ApiResponse<InteractionResult>> interact(
             @PathVariable UUID attemptId,
@@ -175,7 +194,7 @@ public class SimulationGameController {
         )));
     }
 
-    @PostMapping("/attempts/{attemptId}/tools/use")
+    @PostMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/tools/use")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','ADMIN')")
     public ResponseEntity<ApiResponse<ToolUseResult>> useTool(
             @PathVariable UUID attemptId,
@@ -191,7 +210,7 @@ public class SimulationGameController {
         )));
     }
 
-    @PostMapping("/attempts/{attemptId}/safe-exit")
+    @PostMapping(ApiPathPatterns.SIMULATION_ATTEMPT + "/safe-exit")
     @PreAuthorize("hasAnyRole('ESTUDIANTE','ADMIN')")
     public ResponseEntity<ApiResponse<AttemptState>> safeExit(
             @PathVariable UUID attemptId,

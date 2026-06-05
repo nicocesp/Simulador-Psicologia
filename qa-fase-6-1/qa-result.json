@@ -1,0 +1,68 @@
+{
+  "afterLoginUrl": "http://127.0.0.1:4300/portal/dashboard",
+  "catalog": {
+    "cardCount": 1,
+    "emptyVisible": false,
+    "hasUndefined": false,
+    "horizontalOverflowCatalog": false
+  },
+  "simulationUrl": null,
+  "simChecks": [],
+  "focusCheck": {
+    "tested": false
+  },
+  "logs": [
+    {
+      "type": "requestfailed",
+      "message": "GET https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Poppins:wght@400;500;600;700;800&family=Press+Start+2P&display=swap :: net::ERR_NETWORK_ACCESS_DENIED"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "requestfailed",
+      "message": "GET http://127.0.0.1:4300/api/reportes/dashboard :: net::ERR_ABORTED"
+    },
+    {
+      "type": "requestfailed",
+      "message": "GET http://127.0.0.1:4300/@ng/component?c=src%2Fapp%2Ffeatures%2Fdashboard%2Fdashboard.component.ts%40DashboardComponent&t=1780514916829 :: net::ERR_ABORTED"
+    },
+    {
+      "type": "requestfailed",
+      "message": "GET https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Poppins:wght@400;500;600;700;800&family=Press+Start+2P&display=swap :: net::ERR_NETWORK_ACCESS_DENIED"
+    },
+    {
+      "type": "error",
+      "message": "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED"
+    }
+  ]
+}

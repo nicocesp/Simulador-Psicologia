@@ -10,6 +10,10 @@ import com.psychosim.simulation.domain.model.AttemptStatus;
 import com.psychosim.simulation.domain.model.CasePublicationStatus;
 import com.psychosim.simulation.infrastructure.persistence.CaseVersionEntity;
 import com.psychosim.simulation.infrastructure.persistence.CaseVersionJpaRepository;
+import com.psychosim.simulation.infrastructure.persistence.RubricCriterionEntity;
+import com.psychosim.simulation.infrastructure.persistence.RubricCriterionJpaRepository;
+import com.psychosim.simulation.infrastructure.persistence.RubricEntity;
+import com.psychosim.simulation.infrastructure.persistence.RubricJpaRepository;
 import com.psychosim.simulation.infrastructure.persistence.SceneMapEntity;
 import com.psychosim.simulation.infrastructure.persistence.SceneMapJpaRepository;
 import com.psychosim.simulation.infrastructure.persistence.SimulationAttemptEntity;
@@ -30,6 +34,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -62,6 +67,8 @@ class AuthorizationSecurityIntegrationTest {
     @Autowired private SimulationNodeJpaRepository nodeRepository;
     @Autowired private SceneMapJpaRepository sceneMapRepository;
     @Autowired private SimulationAttemptJpaRepository attemptRepository;
+    @Autowired private RubricJpaRepository rubricRepository;
+    @Autowired private RubricCriterionJpaRepository criterionRepository;
 
     @Test
     void registerSoloPermiteAdmin() throws Exception {
@@ -197,6 +204,117 @@ class AuthorizationSecurityIntegrationTest {
     }
 
     @Test
+    void dashboardReportesFiltraAgregadosPorProfesor() throws Exception {
+        Fixture fixture = fixtureWithAttempts();
+
+        String adminDashboard = mockMvc.perform(get("/api/reportes/dashboard")
+                        .header("Authorization", bearer(token(fixture.admin()))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(adminDashboard.contains(fixture.attemptA().getId().toString()));
+        assertTrue(adminDashboard.contains(fixture.attemptB().getId().toString()));
+
+        String profADashboard = mockMvc.perform(get("/api/reportes/dashboard")
+                        .header("Authorization", bearer(token(fixture.profA()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.simulacionesCompletadas").value(1))
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(profADashboard.contains(fixture.attemptA().getId().toString()));
+        assertFalse(profADashboard.contains(fixture.attemptB().getId().toString()));
+
+        String profBDashboard = mockMvc.perform(get("/api/reportes/dashboard")
+                        .header("Authorization", bearer(token(fixture.profB()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.simulacionesCompletadas").value(1))
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(profBDashboard.contains(fixture.attemptB().getId().toString()));
+        assertFalse(profBDashboard.contains(fixture.attemptA().getId().toString()));
+
+        mockMvc.perform(get("/api/reportes/dashboard")
+                        .header("Authorization", bearer(token(fixture.studentA()))))
+                .andExpect(status().isForbidden());
+        assertDenied(getWithToken("/api/reportes/dashboard", null));
+    }
+
+    @Test
+    void dashboardProfesorExcluyeIntentosAdminSistema() throws Exception {
+        Fixture fixture = fixtureWithAttempts();
+        User adminActor = user("dashboard-admin-actor@test.local", UserRole.ADMIN, true);
+        SimulationAttemptEntity adminAttempt = attempt(
+                fixture.attemptA().getCaseVersion(),
+                fixture.attemptA().getCurrentNode(),
+                adminActor,
+                99
+        );
+        adminActor.setNombre("Admin");
+        adminActor.setApellido("Sistema");
+        userRepository.saveAndFlush(adminActor);
+
+        String profADashboard = mockMvc.perform(get("/api/reportes/dashboard")
+                        .header("Authorization", bearer(token(fixture.profA()))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(profADashboard.contains(fixture.attemptA().getId().toString()));
+        assertFalse(profADashboard.contains(adminAttempt.getId().toString()));
+        assertFalse(profADashboard.contains("Admin Sistema"));
+
+        String adminDashboard = mockMvc.perform(get("/api/reportes/dashboard")
+                        .header("Authorization", bearer(token(fixture.admin()))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(adminDashboard.contains(adminAttempt.getId().toString()));
+    }
+
+    @Test
+    void dashboardProfesorExcluyeAdminEnGrupoPorRol() throws Exception {
+        User admin = user("dashboard-group-admin@test.local", UserRole.ADMIN, true);
+        User prof = user("dashboard-group-prof@test.local", UserRole.PROFESOR, true);
+        User student = user("dashboard-group-student@test.local", UserRole.ESTUDIANTE, true);
+        Grupo group = group("Grupo admin mezclado", "G-ADM-" + UUID.randomUUID(), prof, student);
+        group.getEstudiantes().add(admin);
+        grupoRepository.saveAndFlush(group);
+
+        SimulationCaseEntity simulationCase = new SimulationCaseEntity();
+        simulationCase.setCode("ADM-" + UUID.randomUUID());
+        simulationCase.setTitle("Caso admin en grupo");
+        simulationCase.setDescription("Caso");
+        simulationCase.setCreatedBy(admin);
+        simulationCase = caseRepository.saveAndFlush(simulationCase);
+
+        CaseVersionEntity version = new CaseVersionEntity();
+        version.setSimulationCase(simulationCase);
+        version.setSemanticVersion("1.0.0");
+        version.setStatus(CasePublicationStatus.PUBLISHED);
+        version.setNarrativeContext("Contexto");
+        version.setCreatedBy(admin);
+        version.setPublishedAt(LocalDateTime.now());
+        version = versionRepository.saveAndFlush(version);
+
+        SimulationNodeEntity node = new SimulationNodeEntity();
+        node.setCaseVersion(version);
+        node.setNodeKey("inicio");
+        node.setTitle("Inicio");
+        node.setNarrative("Narrativa");
+        node.setStartNode(true);
+        node.setTerminalNode(false);
+        node = nodeRepository.saveAndFlush(node);
+
+        SimulationAttemptEntity studentAttempt = attempt(version, node, student, 75);
+        SimulationAttemptEntity adminAttempt = attempt(version, node, admin, 95);
+        admin.setNombre("Admin");
+        admin.setApellido("Sistema");
+        userRepository.saveAndFlush(admin);
+
+        String dashboard = mockMvc.perform(get("/api/reportes/dashboard")
+                        .header("Authorization", bearer(token(prof))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(dashboard.contains(studentAttempt.getId().toString()));
+        assertFalse(dashboard.contains(adminAttempt.getId().toString()));
+        assertFalse(dashboard.contains("Admin Sistema"));
+    }
+
+    @Test
     void instructorEndpointsFiltranIntentosPorGrupo() throws Exception {
         Fixture fixture = fixtureWithAttempts();
 
@@ -234,6 +352,30 @@ class AuthorizationSecurityIntegrationTest {
                         .header("Authorization", bearer(token(fixture.studentA()))))
                 .andExpect(status().isForbidden());
         assertDenied(getWithToken("/api/instructor/attempts/" + fixture.attemptA().getId() + "/trace", null));
+    }
+
+    @Test
+    void instructorPuedeActualizarRubricaSinDuplicarPuntajes() throws Exception {
+        Fixture fixture = fixtureWithAttempts();
+        RubricFixture rubric = rubric(fixture.attemptA().getCaseVersion(), fixture.admin());
+
+        Map<String, Object> firstBody = rubricBody(rubric, 3, 4, "Primera evaluacion");
+        mockMvc.perform(post("/api/instructor/attempts/{id}/rubric-evaluation", fixture.attemptA().getId())
+                        .header("Authorization", bearer(token(fixture.profA())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(firstBody)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalScore").value(7.0))
+                .andExpect(jsonPath("$.data.scores.length()").value(2));
+
+        Map<String, Object> updateBody = rubricBody(rubric, 5, 5, "Actualizacion formativa");
+        mockMvc.perform(post("/api/instructor/attempts/{id}/rubric-evaluation", fixture.attemptA().getId())
+                        .header("Authorization", bearer(token(fixture.profA())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(updateBody)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalScore").value(10.0))
+                .andExpect(jsonPath("$.data.scores.length()").value(2));
     }
 
     private ResultActionsAdapter login(String email, String password) throws Exception {
@@ -416,6 +558,41 @@ class AuthorizationSecurityIntegrationTest {
         return attemptRepository.saveAndFlush(attempt);
     }
 
+    private RubricFixture rubric(CaseVersionEntity version, User createdBy) {
+        RubricEntity rubric = new RubricEntity();
+        rubric.setCaseVersion(version);
+        rubric.setName("Rubrica test");
+        rubric.setDescription("Rubrica para prueba de actualizacion");
+        rubric.setCreatedBy(createdBy);
+        rubric = rubricRepository.saveAndFlush(rubric);
+
+        RubricCriterionEntity first = criterion(rubric, "PAP", "Contencion", 1);
+        RubricCriterionEntity second = criterion(rubric, "ETICA", "Etica", 2);
+        return new RubricFixture(rubric, first, second);
+    }
+
+    private RubricCriterionEntity criterion(RubricEntity rubric, String competency, String title, int order) {
+        RubricCriterionEntity criterion = new RubricCriterionEntity();
+        criterion.setRubric(rubric);
+        criterion.setCompetency(competency);
+        criterion.setTitle(title);
+        criterion.setDescription("Criterio " + title);
+        criterion.setMaxScore(5);
+        criterion.setDisplayOrder(order);
+        return criterionRepository.saveAndFlush(criterion);
+    }
+
+    private Map<String, Object> rubricBody(RubricFixture rubric, int firstScore, int secondScore, String comment) {
+        return Map.of(
+                "rubricId", rubric.rubric().getId(),
+                "comment", comment,
+                "scores", List.of(
+                        Map.of("criterionId", rubric.first().getId(), "score", firstScore, "comment", "Primer criterio"),
+                        Map.of("criterionId", rubric.second().getId(), "score", secondScore, "comment", "Segundo criterio")
+                )
+        );
+    }
+
     private record Fixture(
             User admin,
             User profA,
@@ -425,6 +602,12 @@ class AuthorizationSecurityIntegrationTest {
             Grupo groupB,
             SimulationAttemptEntity attemptA,
             SimulationAttemptEntity attemptB
+    ) {}
+
+    private record RubricFixture(
+            RubricEntity rubric,
+            RubricCriterionEntity first,
+            RubricCriterionEntity second
     ) {}
 
     private record ResultActionsAdapter(org.springframework.test.web.servlet.ResultActions actions) {

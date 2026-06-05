@@ -42,7 +42,7 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
   readonly assets = LOGIN_ASSETS;
   readonly layoutCssVars = signal(loginLayoutCssVars(this.viewportWidth()));
   readonly characterStageVisible = signal(true);
-  readonly pillars = LOGIN_PEDAGOGY_PILLARS.map(p => ({ ...p, iconMissing: false }));
+  readonly pillars = LOGIN_PEDAGOGY_PILLARS.map(p => ({ ...p, iconMissing: true }));
 
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
@@ -61,8 +61,6 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
   readonly ssoNotice = signal('');
   readonly loginCardArtLoaded = signal(false);
   readonly pedagogyPanelArtLoaded = signal(false);
-  readonly googleAssetMissing = signal(false);
-  readonly microsoftAssetMissing = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     email: [this.loadRememberedEmail(), [Validators.required, Validators.email]],
@@ -113,8 +111,6 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
     }
     this.loading.set(true);
     this.error.set('');
-    this.ssoNotice.set('');
-
     const { email, password, remember } = this.form.getRawValue();
     if (remember) {
       localStorage.setItem(LOGIN_REMEMBER_EMAIL_KEY, email);

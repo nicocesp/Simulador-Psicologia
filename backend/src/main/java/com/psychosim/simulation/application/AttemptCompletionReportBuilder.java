@@ -6,10 +6,14 @@ import com.psychosim.simulation.infrastructure.persistence.AttemptEventEntity;
 import com.psychosim.simulation.infrastructure.persistence.ReflectionJournalJpaRepository;
 import com.psychosim.simulation.infrastructure.persistence.SimulationAttemptEntity;
 import com.psychosim.simulation.web.SimulationDtos.AttemptCompletionReport;
+import com.psychosim.simulation.web.SimulationDtos.PhaseDuration;
 import com.psychosim.simulation.web.SimulationDtos.SimulationMetrics;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -76,6 +80,9 @@ public class AttemptCompletionReportBuilder {
         if (attempt.getStatus() == AttemptStatus.SAFE_EXITED) {
             recommendations.add("Retoma el caso con acompañamiento docente cuando te sientas preparado/a.");
         }
+        Long totalDurationSeconds = totalDurationSeconds(attempt);
+        List<PhaseDuration> phaseDurations = phaseDurations(attempt, events);
+
         if (recommendations.isEmpty()) {
             recommendations.add("Consolida el aprendizaje repitiendo el caso con foco en la ruta institucional y la bitácora reflexiva.");
         }
@@ -93,6 +100,8 @@ public class AttemptCompletionReportBuilder {
                 attempt.getAccumulatedScore(),
                 attempt.getStressIndex(),
                 toMetrics(attempt),
+                totalDurationSeconds,
+                phaseDurations,
                 adequate,
                 risky,
                 inadequate,
@@ -105,6 +114,47 @@ public class AttemptCompletionReportBuilder {
                 List.copyOf(recommendations),
                 summary
         );
+    }
+
+    public Long totalDurationSeconds(SimulationAttemptEntity attempt) {
+        LocalDateTime start = attempt.getStartedAt();
+        LocalDateTime end = attempt.getEndedAt();
+        if (start == null || end == null || end.isBefore(start)) {
+            return null;
+        }
+        return Duration.between(start, end).getSeconds();
+    }
+
+    public List<PhaseDuration> phaseDurations(SimulationAttemptEntity attempt, List<AttemptEventEntity> events) {
+        List<AttemptEventEntity> entries = events.stream()
+                .filter(event -> event.getEventType() == AttemptEventType.NODE_ENTERED)
+                .filter(event -> event.getNode() != null)
+                .filter(event -> event.getOccurredAt() != null)
+                .toList();
+        if (entries.isEmpty()) {
+            return List.of();
+        }
+
+        List<PhaseDuration> durations = new ArrayList<>();
+        for (int index = 0; index < entries.size(); index++) {
+            AttemptEventEntity current = entries.get(index);
+            LocalDateTime start = current.getOccurredAt();
+            LocalDateTime end = index + 1 < entries.size()
+                    ? entries.get(index + 1).getOccurredAt()
+                    : attempt.getEndedAt();
+            Long seconds = null;
+            if (end != null && !end.isBefore(start)) {
+                seconds = Duration.between(start, end).getSeconds();
+            }
+            durations.add(new PhaseDuration(
+                    current.getNode().getId(),
+                    current.getNode().getTitle(),
+                    start.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+                    end == null ? null : end.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+                    seconds
+            ));
+        }
+        return durations;
     }
 
     public SimulationMetrics toMetrics(SimulationAttemptEntity attempt) {

@@ -82,6 +82,34 @@ import {
       }
 
       @if (attempt(); as game) {
+        <header class="simulator-hero pixel-panel" aria-label="Encabezado del caso activo">
+          <div class="simulator-hero__copy">
+            <p class="pixel-kicker">Simulacion psicosocial en curso</p>
+            <h1>{{ game.caseTitle }}</h1>
+            <p>Analiza el escenario, toma una decision argumentada y registra tu reflexion formativa.</p>
+          </div>
+          <div class="simulator-hero__meta" aria-label="Estado del intento">
+            <span class="pixel-badge pixel-badge--purple">
+              <span class="badge-dot" aria-hidden="true"></span>{{ statusLabel(game.status) }}
+            </span>
+            <span class="pixel-badge pixel-badge--blue">
+              <span class="chip-mark" aria-hidden="true"></span>Psicologo social en formacion
+            </span>
+            <span class="pixel-badge pixel-badge--green">
+              <span class="chip-mark" aria-hidden="true"></span>{{ game.accumulatedScore }} pts
+            </span>
+            <a class="pixel-button pixel-button--compact" routerLink="/portal/simulador">
+              Volver
+            </a>
+          </div>
+          <div class="progress-segments" [attr.aria-label]="progressLabel()">
+            @for (segment of progressSegments(); track segment.index) {
+              <span class="progress-segment" [class.progress-segment--filled]="segment.filled"></span>
+            }
+          </div>
+          <p class="progress-label">{{ progressLabel() }}</p>
+        </header>
+
         @if (world(); as w) {
           <app-game-world #gameWorld class="game-layer" [world]="w"
             [nearbyInteraction]="nearbyInteraction()" [selectedInteractionKey]="selectedInteraction()?.key ?? null"
@@ -99,6 +127,85 @@ import {
           [visitedNodeKeys]="visitedNodeKeys()" />
         <app-tool-inventory class="tools-layer" [tools]="world()?.tools ?? []"
           [inventory]="world()?.inventory ?? []" (select)="selectTool($event)" />
+
+        <aside class="support-panel pixel-panel" aria-label="Panel de apoyo formativo">
+          <section class="scenario-panel">
+            <p class="pixel-section-title">Escenario actual</p>
+            <h2>{{ game.currentNode.title }}</h2>
+            <p>{{ game.currentNode.narrative || 'Este escenario aun no tiene narrativa disponible.' }}</p>
+            <div class="scenario-chips" aria-label="Datos clave del caso">
+              @if (world()?.map?.title) {
+                <span class="pixel-chip"><span class="chip-mark" aria-hidden="true"></span>{{ world()!.map.title }}</span>
+              }
+              <span class="pixel-chip"><span class="chip-mark" aria-hidden="true"></span>{{ currentStageLabel() }}</span>
+              @if (game.currentNode.terminal) {
+                <span class="pixel-chip pixel-chip--green"><span class="chip-mark" aria-hidden="true"></span>Cierre</span>
+              }
+              @if (game.currentNode.sensitiveContent) {
+                <span class="pixel-chip pixel-chip--orange"><span class="chip-mark" aria-hidden="true"></span>Contenido sensible</span>
+              }
+            </div>
+          </section>
+
+          @if (game.currentNode.warningMessage || game.currentNode.safeExitRequired) {
+            <section class="ethic-note" role="note">
+              <span class="note-mark" aria-hidden="true"></span>
+              <div>
+                <strong>Advertencia etica</strong>
+                <p>{{ game.currentNode.warningMessage || 'Este momento permite salida segura. Prioriza confidencialidad, cuidado del lenguaje y rutas institucionales.' }}</p>
+              </div>
+            </section>
+          }
+
+          <section class="decision-panel">
+            <div class="panel-head">
+              <p class="pixel-section-title">Toma de decisiones</p>
+              <span class="pixel-badge pixel-badge--neutral">{{ decisionCountLabel() }}</span>
+            </div>
+            @if (selectedInteraction(); as interaction) {
+              <article class="reflection-box">
+                <strong>{{ interaction.label }}</strong>
+                <p>{{ interaction.interactionText || interaction.interactionPrompt || 'Revisa el dialogo activo para elegir la intervencion.' }}</p>
+              </article>
+            } @else {
+              <article class="simulator-empty simulator-empty--compact">
+                <span class="note-mark" aria-hidden="true"></span>
+                <p>Acercate a un actor, recurso o ruta del mapa y presiona E para abrir una decision formativa.</p>
+              </article>
+            }
+          </section>
+
+          <section class="case-timeline">
+            <div class="panel-head">
+              <p class="pixel-section-title">Trazabilidad</p>
+              <button class="pixel-icon-button" type="button" aria-label="Abrir bitacora" (click)="journalOpen.set(true)">
+                B
+              </button>
+            </div>
+            @if (visitedStageLabels().length) {
+              <ol>
+                @for (stage of visitedStageLabels(); track stage) {
+                  <li>{{ stage }}</li>
+                }
+              </ol>
+            } @else {
+              <p class="timeline-empty">Aun no hay decisiones registradas. Tu trazabilidad aparecera a medida que avances.</p>
+            }
+          </section>
+
+          <section class="support-resources">
+            <p class="pixel-section-title">Apoyo profesional</p>
+            @if (supportResources().length) {
+              <ul>
+                @for (resource of supportResources(); track resource) {
+                  <li>{{ resource }}</li>
+                }
+              </ul>
+            } @else {
+              <p class="timeline-empty">No hay recursos adicionales para este escenario.</p>
+            }
+          </section>
+        </aside>
 
         @if (nearbyInteraction(); as nb) {
           <div class="proximity-hint"
@@ -180,6 +287,7 @@ import {
                   <div><strong>Estrés final</strong><span>{{ report.finalStress }}%</span></div>
                   <div><strong>Confianza</strong><span>{{ report.metrics.userTrust }}%</span></div>
                   <div><strong>Riesgo</strong><span>{{ report.metrics.victimRisk }}%</span></div>
+                  <div><strong>Tiempo total</strong><span>{{ formatDuration(report.totalDurationSeconds) }}</span></div>
                 </div>
                 <ul class="report-list">
                   <li>Adecuadas: {{ report.adequateDecisions }}</li>
@@ -187,6 +295,13 @@ import {
                   <li>Inadecuadas: {{ report.inadequateDecisions }}</li>
                   @if (report.prohibitedDecisions) { <li>Alertas éticas: {{ report.prohibitedDecisions }}</li> }
                 </ul>
+                @if (report.phaseDurations.length) {
+                  <ul class="report-list">
+                    @for (phase of report.phaseDurations; track phase.nodeId + '-' + $index) {
+                      <li>{{ phase.nodeTitle }}: {{ formatDuration(phase.durationSeconds) }}</li>
+                    }
+                  </ul>
+                }
                 @if (report.competencies.length) {
                   <p><strong>Competencias trabajadas:</strong> {{ report.competencies.join(' · ') }}</p>
                 }
@@ -214,13 +329,239 @@ import {
   `,
   styles: [`
     :host { display: block; }
-    .game-container { position: fixed; inset: 0; overflow: hidden; background: #0a0f14; }
-    /* Reserve bottom 110 px for the dialogue strip — world never extends into it */
-    .game-layer { position: absolute; inset: 0 0 110px 0; z-index: 10; }
-    .world-skeleton { position: absolute; inset: 0 0 110px 0; z-index: 10; background: #0e141a; }
-    app-simulation-hud.hud-layer { position: absolute; top: 0; left: 0; right: 0; z-index: 50; }
-    app-minimap.minimap-layer { position: absolute; top: 62px; right: 12px; z-index: 50; }
-    /* HUD buttons sit just inside the top of the dialogue-reserved zone */
+    .game-container {
+      --sim-blue: #005282;
+      --sim-blue-deep: #003b63;
+      --sim-purple: #6750a4;
+      --sim-green: #4a7c59;
+      --sim-orange: #b86b1e;
+      --sim-border: rgba(0, 82, 130, 0.16);
+      --sim-pixel-shadow: 6px 6px 0 rgba(0, 82, 130, 0.08);
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      color: #101820;
+      background:
+        linear-gradient(90deg, rgba(0,82,130,.05) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(rgba(0,82,130,.05) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(180deg, #f8fbfd 0%, #edf4f8 100%);
+    }
+    .pixel-panel {
+      background: rgba(255,255,255,.94);
+      border: 2px solid var(--sim-border);
+      border-radius: 20px;
+      box-shadow: var(--sim-pixel-shadow);
+    }
+    .simulator-hero {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 372px;
+      z-index: 70;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px 18px;
+      align-items: center;
+      padding: 16px 18px;
+    }
+    .simulator-hero__copy { min-width: 0; }
+    .pixel-kicker,
+    .pixel-section-title {
+      margin: 0;
+      color: var(--sim-blue-deep);
+      font-size: .72rem;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .simulator-hero h1 {
+      margin: 4px 0;
+      color: var(--sim-blue-deep);
+      font-size: clamp(1.25rem, 2vw, 1.75rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .simulator-hero p:not(.pixel-kicker):not(.progress-label) {
+      margin: 0;
+      color: #596b78;
+      font-size: .88rem;
+      line-height: 1.45;
+    }
+    .simulator-hero__meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      max-width: 440px;
+    }
+    .pixel-badge,
+    .pixel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 5px 10px;
+      border: 1px solid var(--sim-border);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--sim-blue-deep);
+      font-size: .74rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .chip-mark {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: currentColor;
+      flex: 0 0 auto;
+    }
+    .pixel-badge--purple { color: var(--sim-purple); border-color: rgba(103,80,164,.24); background: rgba(103,80,164,.08); }
+    .pixel-badge--blue { color: var(--sim-blue); border-color: rgba(0,82,130,.18); background: rgba(0,82,130,.07); }
+    .pixel-badge--green,
+    .pixel-chip--green { color: var(--sim-green); border-color: rgba(74,124,89,.24); background: rgba(74,124,89,.09); }
+    .pixel-badge--neutral { color: #647480; background: #f4f7f9; }
+    .pixel-chip--orange { color: var(--sim-orange); border-color: rgba(184,107,30,.28); background: rgba(184,107,30,.1); }
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+    .pixel-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 2px solid rgba(0,82,130,.2);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--sim-blue-deep);
+      font-weight: 900;
+      box-shadow: 4px 4px 0 rgba(0,82,130,.08);
+      cursor: pointer;
+    }
+    .pixel-button--compact { min-height: 32px; padding: 5px 10px; font-size: .78rem; }
+    .pixel-button mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    .progress-segments {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16px, 1fr));
+      gap: 5px;
+    }
+    .progress-segment {
+      height: 8px;
+      border-radius: 3px;
+      background: #dce8ef;
+      border: 1px solid rgba(0,82,130,.1);
+    }
+    .progress-segment--filled {
+      background: linear-gradient(90deg, var(--sim-purple), var(--sim-green));
+      border-color: rgba(74,124,89,.28);
+    }
+    .progress-label {
+      grid-column: 1 / -1;
+      margin: -2px 0 0;
+      color: #60717d;
+      font-size: .74rem;
+      font-weight: 800;
+    }
+    .support-panel {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      bottom: 124px;
+      z-index: 65;
+      width: 342px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .scenario-panel,
+    .decision-panel,
+    .case-timeline,
+    .support-resources { display: grid; gap: 10px; }
+    .scenario-panel h2 {
+      margin: 0;
+      color: var(--sim-blue-deep);
+      font-size: 1.18rem;
+      line-height: 1.18;
+    }
+    .scenario-panel p:not(.pixel-section-title),
+    .reflection-box p,
+    .timeline-empty,
+    .support-resources li {
+      margin: 0;
+      color: #536673;
+      font-size: .84rem;
+      line-height: 1.55;
+    }
+    .scenario-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .ethic-note,
+    .reflection-box,
+    .simulator-empty {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid rgba(184,107,30,.22);
+      border-radius: 14px;
+      background: rgba(184,107,30,.08);
+    }
+    .note-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid currentColor;
+      color: var(--sim-orange);
+      background: rgba(255,255,255,.34);
+    }
+    .ethic-note strong,
+    .reflection-box strong { color: #253847; font-size: .9rem; }
+    .ethic-note p { margin: 4px 0 0; color: #5f4a36; font-size: .82rem; line-height: 1.5; }
+    .reflection-box {
+      grid-template-columns: minmax(0, 1fr);
+      border-color: rgba(103,80,164,.22);
+      background: rgba(103,80,164,.07);
+    }
+    .simulator-empty--compact { align-items: start; border-color: rgba(0,82,130,.16); background: #f5f9fb; }
+    .pixel-icon-button {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(0,82,130,.16);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--sim-blue-deep);
+      cursor: pointer;
+    }
+    .pixel-icon-button mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    .case-timeline ol,
+    .support-resources ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; }
+    .case-timeline li { color: #394d5b; font-size: .82rem; line-height: 1.4; }
+    .game-layer {
+      position: absolute;
+      inset: 198px 372px 124px 14px;
+      z-index: 10;
+      overflow: hidden;
+      border: 2px solid rgba(0,82,130,.12);
+      border-radius: 20px;
+      box-shadow: var(--sim-pixel-shadow);
+      background: #dfeaf0;
+    }
+    .world-skeleton { position: absolute; inset: 198px 372px 124px 14px; z-index: 10; background: #dfeaf0; border-radius: 20px; }
+    app-simulation-hud.hud-layer { position: absolute; top: 198px; left: 24px; right: 382px; z-index: 50; }
+    app-minimap.minimap-layer { position: absolute; top: 252px; right: 386px; z-index: 55; }
     app-tool-inventory.tools-layer { position: absolute; bottom: 118px; left: 12px; z-index: 50; }
     .proximity-hint {
       position: absolute; bottom: 118px; left: 50%; transform: translateX(-50%); z-index: 50;
@@ -267,7 +608,7 @@ import {
     }
     .journal-toggle--active { border-color: rgba(79,163,165,.75); color: #4fa3a5; }
     .safe-exit-btn {
-      position: absolute; top: 62px; right: 12px; z-index: 51;
+      position: absolute; top: 260px; left: 24px; z-index: 51;
       width: 40px; height: 40px; border: 1px solid rgba(168,80,98,.3); border-radius: 10px;
       background: rgba(8,12,18,.7); color: rgba(168,80,98,.6); cursor: pointer;
       display: grid; place-items: center; transition: border-color 160ms, color 160ms;
@@ -346,6 +687,105 @@ import {
     .report-grid strong { font-size: .72rem; color: rgba(232,240,244,.55); text-transform: uppercase; letter-spacing: .06em; }
     .report-grid span { font-size: 1.2rem; color: #4fa3a5; font-weight: 800; }
     .report-list, .support-list { text-align: left; margin: 10px auto; padding-left: 18px; color: rgba(232,240,244,.65); }
+    @media (max-width: 1180px) {
+      .simulator-hero {
+        right: 14px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .simulator-hero__meta { justify-content: flex-start; max-width: none; }
+      .support-panel {
+        top: auto;
+        left: 14px;
+        right: 14px;
+        bottom: 124px;
+        width: auto;
+        max-height: 210px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(220px, 1fr));
+        align-items: start;
+      }
+      .game-layer { inset: 210px 14px 344px 14px; }
+      .world-skeleton { inset: 210px 14px 344px 14px; }
+      app-simulation-hud.hud-layer { top: 210px; left: 24px; right: 24px; }
+      app-minimap.minimap-layer { top: 264px; right: 24px; }
+      app-tool-inventory.tools-layer,
+      .journal-toggle,
+      .proximity-hint { bottom: 352px; }
+      .controls-hint { display: none; }
+    }
+    @media (max-width: 760px) {
+      .game-container { overflow-y: auto; overflow-x: hidden; }
+      .simulator-hero {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        margin: 10px;
+        padding: 14px;
+      }
+      .simulator-hero h1 { white-space: normal; }
+      .simulator-hero__meta,
+      .progress-segments,
+      .progress-label { display: none; }
+      .support-panel {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        width: auto;
+        max-height: none;
+        margin: 10px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .game-layer {
+        position: relative;
+        inset: auto;
+        margin: 10px;
+        height: min(52vh, 440px);
+      }
+      .world-skeleton {
+        position: relative;
+        inset: auto;
+        margin: 10px;
+        height: min(52vh, 440px);
+      }
+      app-simulation-hud.hud-layer {
+        position: sticky;
+        top: 0;
+        left: auto;
+        right: auto;
+        display: block;
+        margin: 10px;
+      }
+      app-minimap.minimap-layer { display: none; }
+      app-tool-inventory.tools-layer {
+        position: fixed;
+        bottom: 116px;
+        left: 10px;
+      }
+      .journal-toggle {
+        position: fixed;
+        bottom: 116px;
+        right: 10px;
+      }
+      .safe-exit-btn {
+        position: fixed;
+        top: auto;
+        left: auto;
+        bottom: 168px;
+        right: 10px;
+      }
+      .proximity-hint {
+        position: absolute;
+        bottom: auto;
+        top: 428px;
+      }
+      app-dialogue-panel.dialogue-layer { position: fixed; }
+      app-journal-panel.journal-layer { position: fixed; }
+      .end-state-overlay { position: fixed; }
+    }
     @keyframes hint-rise {
       from { opacity: 0; transform: translateX(-50%) translateY(6px); }
       to   { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -701,6 +1141,74 @@ export class SimulationPlayComponent implements OnInit {
     this.lastPosition = { x, y };
     if (this.positionSaveHandle) window.clearTimeout(this.positionSaveHandle);
     this.positionSaveHandle = window.setTimeout(() => this.persistPosition(), 550);
+  }
+
+  statusLabel(status: SimulationAttemptState['status']): string {
+    return {
+      IN_PROGRESS: 'En curso',
+      COMPLETED: 'Finalizada',
+      SAFE_EXITED: 'Salida segura'
+    }[status];
+  }
+
+  progressSegments(): { index: number; filled: boolean }[] {
+    const map = this.progressMap();
+    const total = Math.max(map?.nodes.length ?? 0, 1);
+    const visited = new Set(map?.visitedNodeKeys ?? []);
+    if (!map?.nodes.length) {
+      return [{ index: 0, filled: !!this.attempt() }];
+    }
+    return map.nodes.map((node, index) => ({
+      index,
+      filled: visited.has(node.key) || node.key === map.currentNodeKey
+    }));
+  }
+
+  progressLabel(): string {
+    const map = this.progressMap();
+    if (!map?.nodes.length) return 'Progreso: escenario actual';
+    const visited = new Set(map.visitedNodeKeys);
+    const completed = map.nodes.filter(node => visited.has(node.key) || node.key === map.currentNodeKey).length;
+    return `Progreso: ${completed} de ${map.nodes.length} escenarios`;
+  }
+
+  currentStageLabel(): string {
+    const map = this.progressMap();
+    const currentKey = this.attempt()?.currentNode.key;
+    if (!map?.nodes.length || !currentKey) return 'Escenario actual';
+    const index = map.nodes.findIndex(node => node.key === currentKey);
+    return index >= 0 ? `Escenario ${index + 1} de ${map.nodes.length}` : 'Escenario actual';
+  }
+
+  visitedStageLabels(): string[] {
+    const map = this.progressMap();
+    if (!map?.nodes.length) return [];
+    const visited = new Set(map.visitedNodeKeys);
+    return map.nodes
+      .filter(node => visited.has(node.key))
+      .map(node => node.label);
+  }
+
+  decisionCountLabel(): string {
+    const count = this.attempt()?.currentNode.options?.length ?? 0;
+    if (!count) return 'Sin opciones directas';
+    return count === 1 ? '1 opcion' : `${count} opciones`;
+  }
+
+  supportResources(): string[] {
+    const game = this.attempt();
+    const resources = [
+      ...(game?.currentNode.supportResources ?? []),
+      ...(game?.supportResources ?? [])
+    ];
+    return Array.from(new Set(resources.filter(Boolean)));
+  }
+
+  formatDuration(seconds: number | null | undefined): string {
+    if (seconds === null || seconds === undefined) return 'No disponible';
+    const minutes = Math.floor(seconds / 60);
+    const rest = seconds % 60;
+    return minutes > 0 ? `${minutes} min ${rest} s` : `${rest} s`;
   }
 
   statusLabelA11y(status: SimulationAttemptState['status']): string {
