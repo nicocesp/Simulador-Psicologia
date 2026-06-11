@@ -1,0 +1,89 @@
+@if (attempt(); as game) {
+  <article
+    class="node-decision-card"
+    [class.node-decision-card--split]="layout() === 'split'"
+    [attr.aria-labelledby]="'node-title-' + game.currentNode.key">
+    <section class="node-decision-card__scenario">
+      <header class="node-decision-card__head">
+        <div>
+          <p class="pixel-kicker">{{ stageLabel() }}</p>
+          <h2 [id]="'node-title-' + game.currentNode.key">{{ game.currentNode.title }}</h2>
+        </div>
+        @if (layout() !== 'split') {
+          <span class="pixel-badge pixel-badge--purple">{{ decisionCountLabel() }}</span>
+        }
+      </header>
+
+      @if (activeNode(); as node) {
+        <p class="node-decision-card__tooltip" role="note">{{ node.tooltip }}</p>
+      }
+
+      <p class="node-decision-card__description">
+        {{ game.currentNode.narrative || 'Este escenario aun no tiene narrativa disponible.' }}
+      </p>
+
+      <div class="scenario-chips" aria-label="Datos clave del lugar">
+        @for (chip of contextChips(game); track chip) {
+          <span class="pixel-chip" [ngClass]="chipClass(chip)">
+            <span class="chip-mark" aria-hidden="true"></span>{{ chip }}
+          </span>
+        }
+      </div>
+
+      @if (game.currentNode.warningMessage || game.currentNode.safeExitRequired) {
+        <section class="node-warning" role="note">
+          <mat-icon aria-hidden="true">warning</mat-icon>
+          <p>{{ game.currentNode.warningMessage || 'Este momento permite salida segura. Prioriza confidencialidad, cuidado del lenguaje y rutas institucionales.' }}</p>
+        </section>
+      }
+    </section>
+
+    <section class="node-decision-card__options-col" aria-label="Opciones de decisión">
+      @if (layout() === 'split') {
+        <p class="node-decision-card__options-kicker">{{ decisionCountLabel() }}</p>
+      }
+
+      <div class="decision-options" role="group">
+        @for (option of game.currentNode.options; track option.id) {
+          <button
+            type="button"
+            class="decision-option"
+            [class.decision-option--selected]="selectedDecisionId() === option.id"
+            [class.decision-option--pressing]="pressingDecisionId() === option.id"
+            [disabled]="!canChoose() || busy() || game.status !== 'IN_PROGRESS'"
+            [attr.aria-label]="'Opción de decisión: ' + option.text"
+            (click)="onChoose(option, $event)"
+            (mousedown)="pressingDecisionId.set(option.id)"
+            (mouseup)="pressingDecisionId.set(null)"
+            (mouseleave)="pressingDecisionId.set(null)"
+            (touchstart)="pressingDecisionId.set(option.id)"
+            (touchend)="pressingDecisionId.set(null)">
+            <span class="decision-option__label">{{ option.text }}</span>
+          </button>
+        } @empty {
+          <article class="interactive-empty">
+            <mat-icon aria-hidden="true">touch_app</mat-icon>
+            <p>{{ emptyMessage() }}</p>
+          </article>
+        }
+      </div>
+
+      @if (objectPreviews().length) {
+        <div class="interactive-objects" aria-label="Lugares interactivos del escenario">
+          @for (obj of objectPreviews(); track obj.key) {
+            <button
+              type="button"
+              class="interactive-object"
+              [class.interactive-object--near]="nearbyInteractionKey() === obj.key"
+              [disabled]="!canChoose() || busy()"
+              [attr.title]="objectLabel()(obj)"
+              (click)="onInteract(obj, $event)">
+              <mat-icon aria-hidden="true">{{ objectIcon()(obj) }}</mat-icon>
+              <span>{{ objectLabel()(obj) }}</span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+  </article>
+}

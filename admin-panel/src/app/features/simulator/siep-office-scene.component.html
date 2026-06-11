@@ -1,0 +1,50 @@
+<div
+  class="oficina"
+  [class.oficina--full]="scale() === 'full'"
+  [attr.aria-hidden]="scale() === 'ambient' ? true : null">
+  <div class="escena"></div>
+
+  <div class="muebles">
+    <div class="escritorio">
+      <div class="monitor"></div>
+      <div class="teclado"></div>
+      <div class="raton"></div>
+      <div class="taza"></div>
+    </div>
+
+    <div class="silla">
+      <div class="patas-silla"></div>
+    </div>
+
+    <div class="cpu">
+      <div class="cpu-detalles"></div>
+    </div>
+  </div>
+
+  <div class="decoracion">
+    <div class="maceta-contenedor">
+      <div class="hojas"></div>
+      <div class="maceta"></div>
+    </div>
+
+    <div class="estanteria">
+      <div class="libros-1"></div>
+      <div class="libros-2"></div>
+      <div class="mini-planta"></div>
+      <div class="estante-linea"></div>
+      <div class="estante-linea"></div>
+    </div>
+
+    <div class="sofa">
+      <div class="sofa-respaldo"></div>
+      <div class="sofa-asiento"></div>
+      <div class="sofa-brazo-izq"></div>
+      <div class="sofa-brazo-der"></div>
+      <div class="sofa-patas"></div>
+    </div>
+  </div>
+
+  <div class="siep-oficina__overlay">
+    <ng-content select="[sceneOverlay]"></ng-content>
+  </div>
+</div>

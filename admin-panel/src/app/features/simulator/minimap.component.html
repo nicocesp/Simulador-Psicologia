@@ -1,0 +1,37 @@
+<nav class="minimap" [class.minimap--embedded]="embedded()" aria-label="Mapa de progreso del caso">
+  <p class="minimap-kicker" aria-hidden="true">Progreso</p>
+  <div class="minimap-scroll">
+    <div class="minimap-nodes">
+      @for (node of pathNodes(); track node.id) {
+        <div
+          class="siep-path-bubble minimap-bubble"
+          [class.siep-path-bubble--visited]="node.state === 'visited'"
+          [class.siep-path-bubble--active]="node.state === 'active'"
+          [class.siep-path-bubble--locked]="node.state === 'locked'"
+          [attr.aria-label]="node.tooltip + ' — Paso ' + node.stepNumber"
+          [attr.title]="node.tooltip"
+          [attr.aria-current]="node.state === 'active' ? 'step' : null">
+          <span class="siep-path-bubble__order" aria-hidden="true">{{ node.stepNumber }}</span>
+          @if (node.contentSensitive) {
+            <span class="siep-path-bubble__sensitive" aria-hidden="true">
+              <mat-icon>warning</mat-icon>
+            </span>
+          }
+          <span class="siep-path-bubble__icon" [style.color]="node.iconColor" [style.border-color]="node.iconColor">
+            <mat-icon>{{ node.iconName }}</mat-icon>
+          </span>
+          <span class="siep-path-bubble__label">{{ node.shortLabel }}</span>
+        </div>
+        @if (node.stepNumber < pathNodes().length) {
+          <div
+            class="node-connector"
+            [class.connector--done]="node.state === 'visited' || node.state === 'active'"
+            aria-hidden="true"></div>
+        }
+      }
+    </div>
+  </div>
+  <p class="minimap-caption" aria-live="polite">
+    {{ activeNode()?.shortLabel ?? '' }} · {{ currentIndex() + 1 }}/{{ pathNodes().length }}
+  </p>
+</nav>

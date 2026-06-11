@@ -1,0 +1,236 @@
+<!--
+  SIEP Simulator — Opción final: progreso inferior
+
+  Grid fila 1: [ path-rail | phaser-slot(0) | scene-stack ]
+  Grid fila 2: barra de progreso horizontal (ancho completo)
+
+  Tokens: --sim-path-w, --sim-progress-w, --sim-minimap-w, --sim-phaser-slot-w, --sim-card-max-w
+  Phaser futuro: col 3 #simulatorCharacterStage (sin canvas por ahora)
+-->
+<main class="siep-simulator" id="main-content" tabindex="-1" [ngStyle]="layoutCssVars()">
+  <app-siep-particle-layer
+    class="siep-simulator__backdrop-particles"
+    density="medium"
+    [interactive]="true"
+    mode="background" />
+  <div class="siep-simulator__backdrop-glow" aria-hidden="true"></div>
+
+  <div class="sr-only" aria-live="assertive" role="status" aria-atomic="true">{{ a11yAnnouncement() }}</div>
+
+  @if (loading()) {
+    <div class="loading-overlay"><mat-progress-bar mode="indeterminate" aria-label="Cargando simulación" /></div>
+  }
+  @if (error()) {
+    <section class="error-overlay" role="alert">
+      <mat-icon>error</mat-icon>
+      <p>{{ error() }}</p>
+      <a class="psy-button psy-button--ghost" routerLink="/portal/simulador">Volver al simulador</a>
+    </section>
+  }
+  @if (actionError()) {
+    <div class="action-toast" role="alert">{{ actionError() }}</div>
+  }
+
+  @if (showResumePrompt() && pendingActiveAttempt(); as active) {
+    <section class="resume-overlay" role="dialog" aria-labelledby="resume-title">
+      <article class="resume-card liquid-glass">
+        <p class="psy-eyebrow">Intento en progreso</p>
+        <h2 id="resume-title">Continuar simulación formativa</h2>
+        <p>
+          Ya tienes un intento activo en <strong>{{ active.caseTitle }}</strong>.
+          Puedes retomarlo desde <strong>{{ active.currentNode.title }}</strong> o iniciar uno nuevo.
+        </p>
+        <div class="resume-metrics">
+          <span>Puntaje: {{ active.accumulatedScore }}</span>
+          <span>Estrés: {{ active.stressIndex }}%</span>
+          <span class="resume-metrics__risk">Riesgo: {{ active.metrics.victimRisk }}%</span>
+        </div>
+        <div class="resume-actions">
+          <button class="psy-button psy-button--primary" type="button" (click)="resumeAttempt()">Continuar intento en progreso</button>
+          <button class="psy-button psy-button--ghost" type="button" (click)="startNewAttempt()">Iniciar nuevo intento</button>
+          <a class="psy-button psy-button--ghost" routerLink="/portal/simulador">Volver al catálogo</a>
+        </div>
+      </article>
+    </section>
+  }
+
+  @if (attempt(); as game) {
+    <header class="siep-simulator__hud pixel-panel" aria-label="Encabezado del caso activo">
+      <app-siep-particle-layer density="low" mode="card"></app-siep-particle-layer>
+      <div class="siep-simulator__hud-copy">
+        <p class="pixel-kicker">Simulación psicosocial en curso</p>
+        <h1>{{ game.caseTitle }}</h1>
+        <p>Recorre el camino formativo, toma una decisión argumentada y registra tu reflexión.</p>
+      </div>
+      <div class="siep-simulator__hud-meta" aria-label="Estado del intento">
+        <span class="pixel-badge pixel-badge--purple"><span class="badge-dot" aria-hidden="true"></span>{{ statusLabel(game.status) }}</span>
+        <span class="pixel-badge pixel-badge--blue"><span class="chip-mark" aria-hidden="true"></span>Psicólogo social en formación</span>
+        <span class="pixel-badge pixel-badge--green"><span class="chip-mark" aria-hidden="true"></span>{{ game.accumulatedScore }} pts</span>
+        <span class="pixel-badge pixel-badge--stress">Estrés {{ game.stressIndex }}%</span>
+        <a class="pixel-button" routerLink="/portal/simulador">Volver</a>
+      </div>
+    </header>
+
+    <section class="siep-simulator__stage" aria-label="Simulador formativo">
+      <div class="siep-simulator__cluster">
+        <div class="siep-simulator__main-row">
+          <!-- Tira unificada: sendero pixel + mapa RPG -->
+          <app-simulation-path-rail
+            class="siep-simulator__path-rail pixel-panel pixel-panel--glass"
+            [nodes]="pathNodes()"
+            [stackMobile]="isMobileViewport()"
+            [expandedNodeId]="decisionCardExpanded() ? activePathNode()?.id ?? null : null"
+            (nodeSelect)="selectPathNode($event)" />
+
+          <!-- Col 3: slot Phaser reservado (inactivo) -->
+          <div
+            id="simulatorCharacterStage"
+            class="siep-simulator__phaser-slot"
+            data-siep-character-stage="single"
+            aria-hidden="true"
+            role="presentation"></div>
+
+          <!-- Opción 4: escenario | opciones | panel pedagógico -->
+          <div class="siep-simulator__scene-stack pixel-panel pixel-panel--glass pixel-panel--hero">
+            <div class="siep-simulator__workspace">
+              @if (decisionCardExpanded()) {
+                <app-simulation-decision-card
+                  class="siep-simulator__decision-card"
+                  [layout]="isMobileViewport() ? 'stacked' : 'split'"
+                  [attempt]="game"
+                  [activeNode]="activePathNode()"
+                  [world]="world()"
+                  [stageLabel]="currentStageLabel()"
+                  [decisionCountLabel]="decisionCountLabel()"
+                  [selectedDecisionId]="selectedDecisionId()"
+                  [busy]="busy()"
+                  [canChoose]="canChooseDecisions()"
+                  [emptyMessage]="'Selecciona una opción del nodo activo o abre un lugar interactivo desde la tarjeta.'"
+                  [objectPreviews]="currentObjectPreviews()"
+                  [nearbyInteractionKey]="null"
+                  [objectLabel]="getSceneLabelFn"
+                  [objectIcon]="objectIconFn"
+                  (chooseDecision)="chooseDecision($event)"
+                  (interact)="openInteraction($event)" />
+              }
+
+              <app-simulation-pedagogy-panel
+                class="siep-simulator__pedagogy"
+                [class.siep-simulator__pedagogy--slim]="!isMobileViewport()"
+                [class.siep-simulator__pedagogy--bar]="isMobileViewport()"
+                [variant]="isMobileViewport() ? 'bar' : 'slim'"
+                [activeNode]="activePathNode()"
+                [failedIcons]="pillarIconFailed()"
+                (iconError)="onPillarIconError($event)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de progreso inferior -->
+        <div class="siep-simulator__progress-footer">
+          <nav class="siep-simulator__progress-rail pixel-panel pixel-panel--glass" aria-label="Progreso del camino formativo">
+            <span class="siep-simulator__progress-rail-label">Progreso del camino formativo</span>
+            <div class="siep-simulator__progress-strip siep-simulator__progress-strip--bottom">
+              @for (node of pathNodes(); track node.id; let last = $last) {
+                <button
+                  type="button"
+                  class="siep-simulator__progress-segment"
+                  [class.siep-simulator__progress-segment--visited]="node.state === 'visited'"
+                  [class.siep-simulator__progress-segment--active]="node.state === 'active'"
+                  [class.siep-simulator__progress-segment--locked]="node.state === 'locked'"
+                  [disabled]="node.state === 'locked'"
+                  [attr.aria-current]="node.state === 'active' ? 'step' : null"
+                  [attr.aria-label]="progressAriaLabel(node)"
+                  [attr.title]="node.tooltip"
+                  (click)="selectPathNode(node.id)">
+                  <span class="siep-simulator__progress-fill" aria-hidden="true"></span>
+                  @if (node.state === 'locked') {
+                    <mat-icon class="siep-simulator__progress-lock" aria-hidden="true">lock</mat-icon>
+                  } @else {
+                    <span class="siep-simulator__progress-label">{{ node.stepNumber }}</span>
+                  }
+                </button>
+                @if (!last) {
+                  <span
+                    class="siep-simulator__progress-connector"
+                    [class.siep-simulator__progress-connector--done]="node.state === 'visited' || node.state === 'active'"
+                    aria-hidden="true"></span>
+                }
+              }
+            </div>
+          </nav>
+          <p class="siep-simulator__progress-caption" aria-live="polite">{{ progressSequenceLabel() }}</p>
+        </div>
+      </div>
+    </section>
+
+    <button class="journal-toggle" type="button" aria-label="Abrir bitácora (J)"
+      [class.journal-toggle--active]="journalOpen()" (click)="journalOpen.set(!journalOpen())">
+      <mat-icon aria-hidden="true">menu_book</mat-icon>
+    </button>
+
+    @if (game.status === 'IN_PROGRESS') {
+      <button class="safe-exit-btn" type="button" (click)="safeExit()" [disabled]="busy()"
+        aria-label="Salida segura (Escape)">
+        <mat-icon aria-hidden="true">exit_to_app</mat-icon>
+      </button>
+    }
+
+    <app-dialogue-panel class="dialogue-layer" [dialogue]="dialogue()" [interaction]="selectedInteraction()"
+      (close)="closeDialogue()" (execute)="executeDecision($event)" (useTool)="useTool($event)"
+      (frontendChoice)="handleFrontendChoice($event)" />
+
+    <div class="stress-vignette" [class.vignette--active]="stressVignetteLevel() > 0"
+      [style.--vignette-opacity]="stressVignetteLevel()" aria-hidden="true"></div>
+
+    <app-journal-panel #journalPanel class="journal-layer" [class.journal-layer--open]="journalOpen()" [open]="journalOpen()"
+      [disabled]="game.status !== 'IN_PROGRESS' || busy()" [message]="journalMessage()"
+      [saveState]="journalSaveState()"
+      (save)="saveReflection($event)" (closeSheet)="journalOpen.set(false)" />
+
+    <section class="sr-narrative-route" aria-label="Ruta narrativa accesible">
+      <h4 class="sr-only">Escena: {{ game.currentNode.title }}</h4>
+      <p class="sr-only">{{ game.currentNode.narrative }}</p>
+      @if (game.currentNode.warningMessage) {
+        <p class="sr-only" role="alert">Advertencia: {{ game.currentNode.warningMessage }}</p>
+      }
+      @if (game.currentNode.sensitiveContent) {
+        <p class="sr-only" role="note">Contenido sensible. Salida segura con Escape.</p>
+      }
+      <div class="sr-only">Puntaje: {{ game.accumulatedScore }}. Estrés: {{ game.stressIndex }}%. Estado: {{ statusLabelA11y(game.status) }}.</div>
+    </section>
+
+    @if (game.status !== 'IN_PROGRESS') {
+      <section class="end-state-overlay liquid-glass"
+        [class.end-state--safe]="game.status === 'SAFE_EXITED'" role="alert">
+        <mat-icon>{{ game.status === 'COMPLETED' ? 'workspace_premium' : 'exit_to_app' }}</mat-icon>
+        <div>
+          <p class="psy-eyebrow">{{ game.status === 'COMPLETED' ? 'Cierre formativo' : 'Salida segura registrada' }}</p>
+          <h3>{{ game.completionReport?.summaryMessage ?? (game.status === 'COMPLETED'
+            ? 'El intento quedó cerrado para evaluación docente.'
+            : 'El intento fue pausado de forma limpia, sin penalización.') }}</h3>
+          @if (game.completionReport; as report) {
+            <div class="report-grid">
+              <div><strong>Seguimiento formativo</strong><span>{{ report.finalScore }}</span></div>
+              <div><strong>Estrés final</strong><span>{{ report.finalStress }}%</span></div>
+              <div><strong>Confianza</strong><span>{{ report.metrics.userTrust }}%</span></div>
+              <div class="report-grid__risk"><strong>Riesgo</strong><span>{{ report.metrics.victimRisk }}%</span></div>
+              <div><strong>Tiempo total</strong><span>{{ formatDuration(report.totalDurationSeconds) }}</span></div>
+            </div>
+            <ul class="report-list">
+              <li>Adecuadas: {{ report.adequateDecisions }}</li>
+              <li>Riesgosas: {{ report.riskyDecisions }}</li>
+              <li>Inadecuadas: {{ report.inadequateDecisions }}</li>
+              @if (report.prohibitedDecisions) { <li>Alertas éticas: {{ report.prohibitedDecisions }}</li> }
+            </ul>
+          }
+        </div>
+        <a class="psy-button psy-button--primary" routerLink="/portal/simulador">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>Volver al simulador
+        </a>
+      </section>
+    }
+
+    <div class="scene-fade" [class.scene-fade--active]="fadeActive()" aria-hidden="true"></div>
+  }
+</main>

@@ -1,0 +1,40 @@
+﻿
+> psychosim-admin-panel@1.0.0 build
+> ng build
+
+> Building...
+ÔêÜ Building...
+Initial chunk files   | Names                     |  Raw size | Estimated transfer size
+chunk-CF44CWAU.js     | -                         | 175.78 kB |                50.93 kB
+styles-JTYUVDC5.css   | styles                    |  90.60 kB |                11.99 kB
+chunk-QE2PEQGH.js     | -                         |  76.54 kB |                19.01 kB
+chunk-PASFB2PF.js     | -                         |  49.34 kB |                13.76 kB
+polyfills-RV3JTMEC.js | polyfills                 |  35.78 kB |                11.63 kB
+main-67BO26MZ.js      | main                      |   9.64 kB |                 2.95 kB
+chunk-M7DMCGYP.js     | -                         |   2.34 kB |               939 bytes
+chunk-EQDQRRRY.js     | -                         |   1.28 kB |               564 bytes
+
+                      | Initial total             | 441.32 kB |               111.77 kB
+
+Lazy chunk files      | Names                     |  Raw size | Estimated transfer size
+chunk-4ARND26K.js     | -                         |   1.21 MB |               264.70 kB
+chunk-TBXM6XLZ.js     | case-editor-component     | 327.67 kB |                77.18 kB
+chunk-BVAM2ZWT.js     | -                         |  81.93 kB |                18.52 kB
+chunk-VRSP3CGL.js     | shell-component           |  76.57 kB |                13.13 kB
+chunk-IVPYSUJB.js     | caso-form-component       |  76.31 kB |                14.62 kB
+chunk-22SQE7WK.js     | browser                   |  67.78 kB |                17.81 kB
+chunk-LPHYJESR.js     | simulation-play-component |  67.26 kB |                16.24 kB
+chunk-VGJZDXR5.js     | -                         |  58.62 kB |                 9.41 kB
+chunk-I3MRKKBI.js     | dashboard-component       |  57.22 kB |                12.87 kB
+chunk-4S435POI.js     | -                         |  46.68 kB |                 9.43 kB
+chunk-UHUG5PFO.js     | -                         |  40.30 kB |                10.86 kB
+chunk-6HPYP2KU.js     | -                         |  40.17 kB |                 8.56 kB
+chunk-JLXWDXWT.js     | -                         |  37.52 kB |                 9.99 kB
+chunk-ZL3QY6LC.js     | -                         |  36.18 kB |                 4.43 kB
+chunk-LA4ZL5NV.js     | login-component           |  32.14 kB |                 8.11 kB
+...and 31 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [20.502 seconds] - 2026-06-09T13:52:11.580Z
+
+Output location: C:\Users\NICOLAS\Desktop\psicologia\admin-panel\dist\psychosim-admin-panel
+

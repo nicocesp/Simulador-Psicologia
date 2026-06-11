@@ -1,0 +1,39 @@
+<aside
+  class="simulation-pedagogy"
+  [class.simulation-pedagogy--slim]="variant() === 'slim'"
+  [class.simulation-pedagogy--rail]="variant() === 'rail'"
+  [class.simulation-pedagogy--bar]="variant() === 'bar'"
+  aria-label="Panel pedagogico"
+  [attr.aria-describedby]="activeNode() ? 'pedagogy-active-hint' : null">
+  @if (activeNode(); as node) {
+    <p id="pedagogy-active-hint" class="simulation-pedagogy__active-hint sr-only">
+      Paso activo: {{ node.shortLabel }}. {{ node.tooltip }}
+    </p>
+  }
+  @if (variant() === 'rail') {
+    <p class="simulation-pedagogy__kicker" aria-hidden="true">Panel pedagogico</p>
+  }
+  <div class="simulation-pedagogy__shell">
+    <div class="simulation-pedagogy__grid">
+      @for (pillar of pillars; track pillar.key) {
+        <article class="simulation-pillar siep-pedagogy-pillar" [attr.title]="pillar.title + ': ' + pillar.description">
+          <span class="siep-pedagogy-pillar__icon" [style.color]="pillar.color" [style.border-color]="pillar.color" aria-hidden="true">
+            @if (!failedIcons().has(pillar.key)) {
+              <img [src]="'/' + pillar.icon" alt="" (error)="iconError.emit(pillar.key)" />
+            } @else {
+              <span>{{ pillar.short }}</span>
+            }
+          </span>
+          @if (variant() === 'slim') {
+            <span class="simulation-pedagogy__slim-label" [style.color]="pillar.color">{{ pillar.short }}</span>
+          } @else {
+            <h3 [style.color]="pillar.color">{{ pillar.title }}</h3>
+            @if (variant() !== 'rail') {
+              <p>{{ pillar.description }}</p>
+            }
+          }
+        </article>
+      }
+    </div>
+  </div>
+</aside>

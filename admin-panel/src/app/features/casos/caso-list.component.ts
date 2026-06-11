@@ -45,8 +45,10 @@ import { ConfirmDialogComponent } from '../../shared/confirm/confirm-dialog.comp
       <p class="state-message" role="status">{{ message() }}</p>
     }
 
-    <mat-card>
-      <mat-card-content>
+    <mat-card class="case-list-card siep-soft-panel">
+      <mat-card-content
+        class="siep-hscroll-hint"
+        aria-label="Tabla de casos. Desliza horizontalmente para ver más columnas.">
         @if (!loading() && !error() && !casos().length) {
           <p class="empty-state">No hay casos registrados. Crea el primero para comenzar.</p>
         } @else {
@@ -111,12 +113,19 @@ import { ConfirmDialogComponent } from '../../shared/confirm/confirm-dialog.comp
     .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
     .page-title { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; color: var(--siep-blue); margin: 0; letter-spacing: 0; }
     .full-width { width: 100%; }
-    .state-message { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; color: var(--psy-green-deep); background: rgba(66, 141, 101, .1); font-weight: 700; }
+    .case-list-card { overflow: hidden; }
+    .case-list-card mat-card-content { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .case-list-card .full-width { min-width: 520px; }
+    .full-width tr.mat-mdc-row { transition: background 140ms ease, box-shadow 140ms ease; }
+    .full-width tr.mat-mdc-row:hover { background: rgba(237, 233, 254, .52); box-shadow: inset 4px 0 0 var(--siep-primary); }
+    .mat-mdc-chip { background: var(--siep-primary-soft) !important; color: var(--siep-primary-dark) !important; }
+    .state-message { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; color: var(--siep-adequate); background: var(--siep-adequate-soft); font-weight: 700; }
     .state-message--error { color: #8f2f3d; background: rgba(143, 47, 61, .1); }
     .empty-state { margin: 16px 0; color: var(--psy-muted); font-weight: 700; }
     @media (max-width: 560px) {
       .page-header { display: grid; }
       .page-header .psy-button { width: 100%; }
+      .case-list-card .full-width { min-width: 480px; }
     }
   `]
 })

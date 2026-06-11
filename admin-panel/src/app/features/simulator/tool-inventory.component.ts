@@ -37,23 +37,23 @@ import { ClinicalToolState } from '../../core/models/simulation.model';
       place-items: center;
       width: 44px;
       height: 44px;
-      border: 1px solid rgba(79,163,165,.28);
+      border: 1px solid rgba(37,99,235,.28);
       border-radius: 10px;
       background: rgba(8,12,18,.76);
-      color: rgba(79,163,165,.55);
+      color: rgba(37,99,235,.55);
       cursor: pointer;
       padding: 0;
       transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
     }
     .tool-btn mat-icon { font-size: 20px; width: 20px; height: 20px; }
     .tool-btn--owned {
-      border-color: rgba(79,163,165,.5);
-      color: #4fa3a5;
+      border-color: rgba(37,99,235,.5);
+      color: #2563EB;
     }
     .tool-btn--owned:hover {
-      border-color: rgba(79,163,165,.85);
-      background: rgba(79,163,165,.14);
-      box-shadow: 0 0 12px -4px rgba(79,163,165,.35);
+      border-color: rgba(37,99,235,.85);
+      background: rgba(37,99,235,.14);
+      box-shadow: 0 0 12px -4px rgba(37,99,235,.35);
     }
     .tool-btn--locked {
       opacity: .28;
@@ -71,7 +71,7 @@ import { ClinicalToolState } from '../../core/models/simulation.model';
       pointer-events: none;
     }
     :focus-visible {
-      outline: 2px solid rgba(79,163,165,.7);
+      outline: 2px solid rgba(37,99,235,.7);
       outline-offset: 2px;
     }
   `]

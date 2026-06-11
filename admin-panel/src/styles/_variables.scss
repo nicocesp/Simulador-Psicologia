@@ -1,22 +1,39 @@
-// SIEP — variables de diseño institucional
-$siep-blue: #004876;
-$siep-blue-dark: #003B63;
-$siep-blue-soft: #0B5A8A;
-$siep-bg: #F2F2F2;
-$siep-surface: #FFFFFF;
-$siep-text: #101820;
-$siep-muted: #5F6B76;
-$siep-border: #DDE5EC;
+// SIEP — identidad visual académica (morado / lavanda / azul noche)
+$siep-primary-dark: #4C1D95;
+$siep-primary: #6D28D9;
+$siep-primary-hover: #7C3AED;
+$siep-primary-soft: #EDE9FE;
+$siep-lavender: #C4B5FD;
+$siep-bg: #F5F3FF;
+$siep-card: #FFFBF5;
+$siep-deep: #1E1B4B;
+$siep-adequate: #2563EB;
+$siep-adequate-soft: #DBEAFE;
+$siep-warning: #D97706;
+$siep-warning-soft: #FEF3C7;
+$siep-danger: #BE123C;
+$siep-danger-soft: #FFE4E6;
+$siep-info: #4338CA;
+$siep-info-soft: #E0E7FF;
+$siep-text: #111827;
+$siep-muted: #6B6478;
+$siep-border: #DDD6FE;
 
-$primary: $siep-blue;
-$primary-light: $siep-blue-soft;
-$surface: $siep-surface;
+// Alias legacy (compatibilidad con estilos existentes)
+$siep-blue: $siep-deep;
+$siep-blue-dark: $siep-primary-dark;
+$siep-blue-soft: $siep-primary;
+$siep-surface: $siep-card;
+
+$primary: $siep-primary;
+$primary-light: $siep-primary-hover;
+$surface: $siep-card;
 $background: $siep-bg;
 $white: #FFFFFF;
 $text-dark: $siep-text;
-$danger: #C0392B;
-$success: #27AE60;
-$warning: #E67E22;
+$danger: $siep-danger;
+$success: $siep-adequate;
+$warning: $siep-warning;
 
 $font-primary: 'Poppins', 'Montserrat', system-ui, sans-serif;
 $font-mono: 'JetBrains Mono', monospace;

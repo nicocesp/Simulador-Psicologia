@@ -1,0 +1,136 @@
+:host {
+  display: contents;
+}
+
+.siep-scene-interactives {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.siep-scene-interactives--events {
+  pointer-events: auto;
+}
+
+.siep-scene-interactives--events .siep-scene-interactive--interactable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.siep-scene-interactives--events .siep-scene-interactive--interactable:hover {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px rgba(92, 228, 255, 0.45),
+    0 0 24px rgba(155, 61, 255, 0.55);
+}
+
+.siep-scene-interactive {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed transparent;
+  border-radius: 4px;
+  transition: box-shadow 180ms ease, border-color 180ms ease, opacity 180ms ease;
+  opacity: 0.35;
+}
+
+.siep-scene-interactive__label {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(8, 4, 22, 0.82);
+  color: #c4b5fd;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.siep-scene-interactive--npc {
+  border-color: rgba(92, 228, 255, 0.35);
+  background: rgba(92, 228, 255, 0.08);
+}
+
+.siep-scene-interactive--object {
+  border-color: rgba(155, 61, 255, 0.35);
+  background: rgba(155, 61, 255, 0.08);
+}
+
+.siep-scene-interactive--tool {
+  border-color: rgba(134, 239, 172, 0.35);
+  background: rgba(134, 239, 172, 0.08);
+}
+
+.siep-scene-interactive--active {
+  opacity: 0.62;
+  border-style: solid;
+}
+
+.siep-scene-interactive--interactable {
+  opacity: 0.88;
+  border-style: solid;
+  box-shadow:
+    0 0 0 2px rgba(155, 61, 255, 0.28),
+    0 0 18px rgba(155, 61, 255, 0.42);
+}
+
+.siep-scene-interactive--inactive {
+  opacity: 0.22;
+}
+
+.siep-scene-interactive--glow.siep-scene-interactive--active,
+.siep-scene-interactive--glow.siep-scene-interactive--interactable {
+  animation: siep-scene-glow 2.4s ease-in-out infinite;
+}
+
+.siep-scene-interactive--pulse.siep-scene-interactive--active,
+.siep-scene-interactive--pulse.siep-scene-interactive--interactable {
+  animation: siep-scene-pulse 1.8s ease-in-out infinite;
+}
+
+.siep-scene-interactive--float.siep-scene-interactive--active,
+.siep-scene-interactive--float.siep-scene-interactive--interactable {
+  animation: siep-scene-float 3.2s ease-in-out infinite;
+}
+
+@keyframes siep-scene-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgba(155, 61, 255, 0.2),
+      0 0 12px rgba(155, 61, 255, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(92, 228, 255, 0.35),
+      0 0 22px rgba(92, 228, 255, 0.45);
+  }
+}
+
+@keyframes siep-scene-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes siep-scene-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siep-scene-interactive--glow,
+  .siep-scene-interactive--pulse,
+  .siep-scene-interactive--float {
+    animation: none;
+  }
+}
+
+@media (max-width: 560px) {
+  :host {
+    display: none;
+  }
+}

@@ -30,7 +30,28 @@ export const LOGIN_ASSETS = {
   buttons: {
     google: 'assets/buttons/google.png',
     microsoft: 'assets/buttons/microsoft.png'
+  },
+  /**
+   * Ilustraciones de acceso rápido por rol (login).
+   * Objetivo final en PNG: assets/images/roles/{admin|profesor|estudiante}-role.png
+   * Mientras tanto se usan SVG pixel-art equivalentes.
+   */
+  roles: {
+    admin: 'assets/images/roles/admin-role.svg',
+    profesor: 'assets/images/roles/profesor-role.svg',
+    estudiante: 'assets/images/roles/estudiante-role.svg',
+    pngTargets: {
+      admin: 'assets/images/roles/admin-role.png',
+      profesor: 'assets/images/roles/profesor-role.png',
+      estudiante: 'assets/images/roles/estudiante-role.png'
+    }
   }
+} as const;
+
+export const LOGIN_ROLE_FALLBACK_ICONS = {
+  admin: 'admin_panel_settings',
+  profesor: 'school',
+  estudiante: 'sports_esports'
 } as const;
 
 /** Paleta morado/azul del login (alineada al fondo pixel-art). */
@@ -254,6 +275,29 @@ export function loginLayoutCssVars(viewportWidthPx = 1366): Record<string, strin
 
 export const LOGIN_REMEMBER_EMAIL_KEY = 'siep_login_email';
 
+/** Credenciales demo sembradas en BD (README / migraciones V2, V5). */
+export const LOGIN_DEMO_CREDENTIALS = {
+  admin: {
+    role: 'ADMIN' as const,
+    email: 'admin@psychosim.edu.co',
+    password: 'Admin123!'
+  },
+  profesor: {
+    role: 'PROFESOR' as const,
+    email: 'profesora@psychosim.edu.co',
+    password: 'Profesor123!'
+  },
+  estudiante: {
+    role: 'ESTUDIANTE' as const,
+    email: 'estudiante@psychosim.edu.co',
+    password: 'Estudiante123!'
+  }
+} as const;
+
+export type LoginQuickRole = typeof LOGIN_DEMO_CREDENTIALS.admin.role
+  | typeof LOGIN_DEMO_CREDENTIALS.profesor.role
+  | typeof LOGIN_DEMO_CREDENTIALS.estudiante.role;
+
 export interface LoginPedagogyPillar {
   key: string;
   title: string;
@@ -292,7 +336,7 @@ export const LOGIN_PEDAGOGY_PILLARS: LoginPedagogyPillar[] = [
     key: 'aprende',
     title: 'APRENDE',
     description: 'Fortalece competencias para transformar.',
-    color: '#5ce38a',
+    color: '#C4B5FD',
     icon: LOGIN_ASSETS.icons.aprende,
     short: 'A'
   }

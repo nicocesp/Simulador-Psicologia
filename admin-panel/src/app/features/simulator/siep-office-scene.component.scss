@@ -1,0 +1,387 @@
+:host {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.oficina {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  padding: 20px;
+  position: relative;
+  width: min(100%, 400px);
+  min-height: 720px;
+  transform: scale(0.46);
+  transform-origin: center center;
+}
+
+.siep-oficina__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+:host-context(.siep-simulator__office-ambient--interactive) .siep-oficina__overlay {
+  pointer-events: auto;
+}
+
+.oficina--full {
+  transform: none;
+}
+
+.escena {
+  position: relative;
+  z-index: 0;
+  width: 320px;
+  height: 320px;
+  background-color: #431d53;
+  border: 4px solid #31143f;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.2);
+}
+
+.muebles,
+.decoracion {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.muebles {
+  z-index: 2;
+}
+
+.decoracion {
+  z-index: 1;
+}
+
+/* Escritorio */
+.escritorio {
+  position: relative;
+  width: 240px;
+  height: 100px;
+  background-color: #a06020;
+  border: 6px solid #4a2500;
+  box-shadow:
+    inset -6px -6px 0 #784010,
+    inset 6px 6px 0 #be7830,
+    0 12px 0 rgba(0, 0, 0, 0.3);
+  border-radius: 2px;
+}
+
+.monitor {
+  position: absolute;
+  top: -35px;
+  left: 20px;
+  width: 90px;
+  height: 60px;
+  background-color: #1a1921;
+  border: 6px solid #2e2d36;
+  box-shadow: inset -4px -4px 0 #111;
+}
+
+.monitor::after {
+  content: '';
+  position: absolute;
+  bottom: -16px;
+  left: 25px;
+  width: 40px;
+  height: 10px;
+  background-color: #2e2d36;
+  box-shadow: 0 4px 0 #1a1921;
+}
+
+.teclado {
+  position: absolute;
+  bottom: 15px;
+  left: 25px;
+  width: 80px;
+  height: 24px;
+  background-color: #1a1921;
+  border: 4px solid #2e2d36;
+  box-shadow: inset 0 4px 0 #444;
+}
+
+.raton {
+  position: absolute;
+  bottom: 20px;
+  left: 120px;
+  width: 14px;
+  height: 18px;
+  background-color: #2e2d36;
+  border-radius: 4px;
+  border-bottom: 4px solid #1a1921;
+}
+
+.taza {
+  position: absolute;
+  top: 10px;
+  right: 40px;
+  width: 28px;
+  height: 28px;
+  background-color: #ccc;
+  border: 4px solid #888;
+  border-radius: 4px;
+}
+
+.taza::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  background-color: #4a2500;
+  border-radius: 50%;
+}
+
+.taza::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: 4px;
+  width: 6px;
+  height: 12px;
+  background-color: #888;
+  border-radius: 0 4px 4px 0;
+}
+
+/* Silla */
+.silla {
+  position: relative;
+  bottom: 60px;
+  width: 60px;
+  height: 55px;
+  background-color: #6e3a07;
+  border: 5px solid #361c02;
+  box-shadow:
+    inset -4px -4px 0 #542c05,
+    0 8px 0 rgba(0, 0, 0, 0.4);
+  z-index: 3;
+}
+
+.patas-silla {
+  position: absolute;
+  bottom: 30px;
+  left: 125px;
+  width: 30px;
+  height: 40px;
+}
+
+.patas-silla::before,
+.patas-silla::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 35px;
+  background-color: #1a1921;
+}
+
+.patas-silla::before {
+  left: 0;
+  transform: rotate(15deg);
+}
+
+.patas-silla::after {
+  right: 0;
+  transform: rotate(-15deg);
+}
+
+/* CPU */
+.cpu {
+  position: relative;
+  width: 40px;
+  height: 85px;
+  background-color: #3a3941;
+  border: 5px solid #232228;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3);
+  z-index: 2;
+}
+
+.cpu-detalles {
+  margin: 8px auto;
+  width: 24px;
+  height: 6px;
+  background-color: #1a1921;
+  box-shadow:
+    0 12px 0 #1a1921,
+    0 24px 0 #1a1921;
+}
+
+/* Maceta y planta */
+.maceta-contenedor {
+  position: relative;
+  width: 100px;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.hojas {
+  position: absolute;
+  top: 10px;
+  width: 14px;
+  height: 25px;
+  background-color: #3b5e14;
+  border-left: 4px solid #223b07;
+  box-shadow:
+    0 -15px 0 #4c7c1f,
+    -6px -10px 0 #4c7c1f,
+    6px -10px 0 #3b5e14,
+    -20px -5px 0 #4c7c1f,
+    20px -5px 0 #3b5e14,
+    -18px 30px 0 #3b5e14,
+    18px 30px 0 #2b470f;
+}
+
+.maceta {
+  width: 44px;
+  height: 38px;
+  background-color: #838996;
+  border: 4px solid #191a1e;
+  border-radius: 4px 4px 12px 12px;
+  position: relative;
+  z-index: 2;
+}
+
+.maceta::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background-color: #2b1704;
+}
+
+/* Librero / estantería */
+.estanteria {
+  width: 180px;
+  height: 140px;
+  background-color: #5c310c;
+  border: 6px solid #1e1003;
+  padding: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.estante-linea {
+  width: 100%;
+  height: 8px;
+  background-color: #874914;
+  border-bottom: 3px solid #1e1003;
+  position: relative;
+}
+
+.libros-1,
+.libros-2 {
+  position: absolute;
+  bottom: 3px;
+  left: 12px;
+  height: 28px;
+  width: 50px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #244464 0 6px,
+    #102236 6px 8px,
+    #7c4c24 8px 14px
+  );
+}
+
+.mini-planta {
+  position: absolute;
+  bottom: 3px;
+  right: 25px;
+  width: 24px;
+  height: 14px;
+  background-color: #5c606a;
+  border: 2px solid #191a1e;
+}
+
+.mini-planta::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 2px;
+  width: 16px;
+  height: 10px;
+  background-color: #3b5e14;
+  box-shadow:
+    -4px -4px 0 #4c7c1f,
+    4px -2px 0 #2b470f;
+}
+
+/* Sofá azul */
+.sofa {
+  width: 180px;
+  height: 95px;
+  background-color: #1c355e;
+  border: 5px solid #0b1323;
+  border-radius: 6px;
+  position: relative;
+}
+
+.sofa-respaldo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background-color: #284a7e;
+  border-bottom: 5px solid #0b1323;
+  box-shadow: inset 0 6px 0 #3b66a6;
+  display: flex;
+}
+
+.sofa-asiento {
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  right: 10px;
+  height: 45px;
+}
+
+.sofa-brazo-izq,
+.sofa-brazo-der {
+  position: absolute;
+  top: 15px;
+  bottom: -5px;
+  width: 20px;
+  background-color: #203b66;
+  border: 5px solid #0b1323;
+  border-radius: 4px;
+  box-shadow: inset 0 6px 0 #3b66a6;
+}
+
+.sofa-brazo-izq { left: -5px; }
+.sofa-brazo-der { right: -5px; }
+
+.sofa-patas {
+  position: absolute;
+  bottom: -15px;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+
+.sofa-patas::before,
+.sofa-patas::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 10px;
+  background-color: #44250c;
+  border: 3px solid #1e1003;
+  border-top: none;
+}
+
+.sofa-patas::before { left: 5px; }
+.sofa-patas::after { right: 5px; }

@@ -18,9 +18,12 @@ import { AuthService } from '../../core/auth/auth.service';
 import { APP_BRAND } from '../../core/config/brand.config';
 import {
   LOGIN_ASSETS,
+  LOGIN_DEMO_CREDENTIALS,
   LOGIN_LAYOUT,
   LOGIN_PEDAGOGY_PILLARS,
   LOGIN_REMEMBER_EMAIL_KEY,
+  LOGIN_ROLE_FALLBACK_ICONS,
+  LoginQuickRole,
   loginLayoutCssVars
 } from './login-assets.config';
 import {
@@ -40,9 +43,16 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
 
   readonly brand = APP_BRAND;
   readonly assets = LOGIN_ASSETS;
+  readonly roleImages = LOGIN_ASSETS.roles;
+  readonly roleFallbackIcons = LOGIN_ROLE_FALLBACK_ICONS;
   readonly layoutCssVars = signal(loginLayoutCssVars(this.viewportWidth()));
   readonly characterStageVisible = signal(true);
   readonly pillars = LOGIN_PEDAGOGY_PILLARS.map(p => ({ ...p, iconMissing: true }));
+  readonly roleImageFailed = signal<Record<LoginQuickRole, boolean>>({
+    ADMIN: false,
+    PROFESOR: false,
+    ESTUDIANTE: false
+  });
 
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
@@ -58,7 +68,7 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
   readonly hidePassword = signal(true);
   readonly loading = signal(false);
   readonly error = signal('');
-  readonly ssoNotice = signal('');
+  readonly selectedQuickRole = signal<LoginQuickRole | null>(null);
   readonly loginCardArtLoaded = signal(false);
   readonly pedagogyPanelArtLoaded = signal(false);
 
@@ -109,9 +119,43 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
       this.form.markAllAsTouched();
       return;
     }
+    const { email, password, remember } = this.form.getRawValue();
+    this.performLogin(email, password, remember);
+  }
+
+  loginAsAdmin() {
+    this.applyQuickLogin(LOGIN_DEMO_CREDENTIALS.admin);
+  }
+
+  loginAsProfesor() {
+    this.applyQuickLogin(LOGIN_DEMO_CREDENTIALS.profesor);
+  }
+
+  loginAsEstudiante() {
+    this.applyQuickLogin(LOGIN_DEMO_CREDENTIALS.estudiante);
+  }
+
+  onRoleImageError(role: LoginQuickRole) {
+    this.roleImageFailed.update(state => ({ ...state, [role]: true }));
+  }
+
+  private applyQuickLogin(
+    credentials: (typeof LOGIN_DEMO_CREDENTIALS)[keyof typeof LOGIN_DEMO_CREDENTIALS]
+  ) {
+    if (this.loading()) return;
+    this.selectedQuickRole.set(credentials.role);
+    this.error.set('');
+    this.form.patchValue({
+      email: credentials.email,
+      password: credentials.password,
+      remember: true
+    });
+    this.performLogin(credentials.email, credentials.password, true);
+  }
+
+  private performLogin(email: string, password: string, remember: boolean) {
     this.loading.set(true);
     this.error.set('');
-    const { email, password, remember } = this.form.getRawValue();
     if (remember) {
       localStorage.setItem(LOGIN_REMEMBER_EMAIL_KEY, email);
     } else {
@@ -125,18 +169,6 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
         this.loading.set(false);
       }
     });
-  }
-
-  onGoogleSso() {
-    this.ssoNotice.set(
-      'El acceso con Google estará disponible cuando la institución active el proveedor SSO.'
-    );
-  }
-
-  onMicrosoftSso() {
-    this.ssoNotice.set(
-      'El acceso con Microsoft estará disponible cuando la institución active el proveedor SSO.'
-    );
   }
 
   private loadRememberedEmail(): string {

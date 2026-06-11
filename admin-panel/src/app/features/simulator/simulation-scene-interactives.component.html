@@ -1,0 +1,30 @@
+<div
+  class="siep-scene-interactives"
+  [class.siep-scene-interactives--events]="enablePointerEvents()"
+  aria-hidden="true">
+  @for (el of elements(); track trackById($index, el)) {
+    <div
+      class="siep-scene-interactive"
+      [class.siep-scene-interactive--inactive]="el.state === 'inactive'"
+      [class.siep-scene-interactive--active]="el.state === 'active'"
+      [class.siep-scene-interactive--interactable]="el.state === 'interactable'"
+      [class.siep-scene-interactive--npc]="el.kind === 'npc'"
+      [class.siep-scene-interactive--object]="el.kind === 'object'"
+      [class.siep-scene-interactive--tool]="el.kind === 'tool'"
+      [class.siep-scene-interactive--glow]="el.animation === 'glow'"
+      [class.siep-scene-interactive--pulse]="el.animation === 'pulse'"
+      [class.siep-scene-interactive--float]="el.animation === 'float'"
+      [style.left.%]="el.leftPct"
+      [style.top.%]="el.topPct"
+      [style.width.%]="el.widthPct"
+      [style.height.%]="el.heightPct"
+      [attr.data-scene-id]="el.id"
+      [attr.data-map-key]="el.mapObjectKey ?? null"
+      [attr.title]="el.tooltip ?? el.label ?? null"
+      (click)="onActivate(el, $event)">
+      @if (el.label) {
+        <span class="siep-scene-interactive__label">{{ el.label }}</span>
+      }
+    </div>
+  }
+</div>

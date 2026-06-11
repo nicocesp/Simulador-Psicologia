@@ -3,6 +3,8 @@ import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { APP_BRAND } from '../../core/config/brand.config';
+import { SiepIconTokenComponent } from '../../shared/visual/siep-icon-token.component';
+import { SiepParticleLayerComponent } from '../../shared/visual/siep-particle-layer.component';
 
 interface TrainingCase {
   icon: string;
@@ -37,7 +39,7 @@ interface EthicsItem {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule],
+  imports: [CommonModule, RouterLink, MatIconModule, SiepIconTokenComponent, SiepParticleLayerComponent],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss'
 })
@@ -78,7 +80,7 @@ export class LandingComponent {
       title: 'Desplazamiento forzado',
       text: 'Analiza contexto comunitario, necesidades de apoyo y articulación con redes institucionales del territorio.',
       tag: 'Psicología social',
-      accent: '#14b8a6'
+      accent: '#4338CA'
     },
     {
       icon: 'diversity_3',
@@ -102,7 +104,7 @@ export class LandingComponent {
       icon: 'psychology',
       title: 'Analiza la situación',
       text: 'Explora contexto, personajes y señales antes de intervenir.',
-      accent: '#14b8a6'
+      accent: '#4338CA'
     },
     {
       step: '3',
@@ -132,7 +134,7 @@ export class LandingComponent {
       icon: 'supervisor_account',
       title: 'Profesor',
       text: 'Asigna casos, supervisa trazabilidad y evalúa el desempeño con rúbricas académicas.',
-      accent: '#14b8a6',
+      accent: '#4338CA',
       features: ['Rúbricas', 'Evaluación', 'Seguimiento']
     },
     {

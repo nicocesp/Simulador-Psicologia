@@ -14,7 +14,7 @@ import { SimulationFeedback } from '../../core/models/simulation.model';
           <mat-icon>{{ item.prohibitedConduct ? 'gpp_maybe' : 'psychology' }}</mat-icon>
         </div>
         <div>
-          <p class="psy-eyebrow">Supervision inmediata</p>
+          <p class="psy-eyebrow">Supervisión inmediata</p>
           <h3>{{ feedbackTitle(item) }}</h3>
           <p>{{ item.message }}</p>
           @if (item.prohibitionReason) {
@@ -22,7 +22,7 @@ import { SimulationFeedback } from '../../core/models/simulation.model';
           }
           <div class="impact-row">
             <span>Puntaje {{ signed(item.scoreDelta) }}</span>
-            <span>Estres {{ signed(item.stressDelta) }}</span>
+            <span>Estrés {{ signed(item.stressDelta) }}</span>
           </div>
         </div>
       </section>
@@ -66,11 +66,11 @@ export class SupervisionFeedbackComponent {
   readonly feedback = input<SimulationFeedback | null>(null);
 
   feedbackTitle(feedback: SimulationFeedback) {
-    if (feedback.prohibitedConduct) return 'Alerta etica y normativa';
+    if (feedback.prohibitedConduct) return 'Alerta ética y normativa';
     return {
-      ADEQUATE: 'Intervencion segura',
-      RISKY: 'Intervencion con riesgo',
-      INADEQUATE: 'Intervencion que requiere correccion'
+      ADEQUATE: 'Intervención segura',
+      RISKY: 'Intervención con riesgo',
+      INADEQUATE: 'Intervención que requiere corrección'
     }[feedback.classification];
   }
 

@@ -45,7 +45,7 @@ export type JournalSaveState = 'idle' | 'saving' | 'saved' | 'error';
         (click)="save.emit(text)"
         [disabled]="!text.trim() || disabled() || saveState() === 'saving'">
         <mat-icon aria-hidden="true">{{ saveState() === 'saving' ? 'hourglass_top' : 'encrypted' }}</mat-icon>
-        {{ saveState() === 'saving' ? 'Guardando…' : 'Guardar bitácora' }}
+        {{ saveState() === 'saving' ? 'Guardando...' : 'Guardar bitácora' }}
       </button>
 
       @if (message()) {
@@ -74,21 +74,25 @@ export type JournalSaveState = 'idle' | 'saving' | 'saved' | 'error';
       padding: 20px;
       background: rgba(8,12,18,.94);
       backdrop-filter: blur(20px) saturate(110%);
-      border-left: 1px solid rgba(79,163,165,.22);
+      border-left: 1px solid rgba(37,99,235,.22);
       color: #e8f0f4;
       transform: translateX(100%);
       transition: transform 320ms cubic-bezier(.2,.8,.2,1);
       overflow-y: auto;
       overflow-x: hidden;
       z-index: 100;
+      pointer-events: none;
     }
-    .journal-sheet--open { transform: translateX(0); }
+    .journal-sheet--open {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
     .sheet-header { display: flex; align-items: center; gap: 10px; }
-    .sheet-header mat-icon:first-child { color: #4fa3a5; flex-shrink: 0; }
+    .sheet-header mat-icon:first-child { color: #2563EB; flex-shrink: 0; }
     .sheet-header h3 {
       margin: 0; flex: 1;
       font-family: 'Poppins', system-ui, sans-serif;
-      font-size: 1.1rem;
+      font-size: var(--sim-fs-journal-title, 1.2rem);
       color: rgba(232,240,244,.95);
     }
     .sheet-close {
@@ -97,22 +101,22 @@ export type JournalSaveState = 'idle' | 'saving' | 'saved' | 'error';
       color: rgba(232,240,244,.5);
       flex-shrink: 0;
     }
-    .sheet-sub { color: rgba(79,163,165,.75); margin: 0; }
+    .sheet-sub { color: rgba(37,99,235,.75); margin: 0; }
     .guided-prompts {
       margin: 0;
       padding-left: 18px;
       display: grid;
       gap: 6px;
       color: rgba(232,240,244,.55);
-      font-size: .78rem;
-      line-height: 1.45;
+      font-size: var(--sim-fs-journal-body, 0.88rem);
+      line-height: 1.5;
     }
     textarea {
       width: 100%;
       min-height: 150px;
       resize: vertical;
       padding: 14px;
-      border: 1px solid rgba(79,163,165,.2);
+      border: 1px solid rgba(37,99,235,.2);
       border-radius: 12px;
       background: rgba(255,255,255,.04);
       color: #e8f0f4;
@@ -120,14 +124,14 @@ export type JournalSaveState = 'idle' | 'saving' | 'saved' | 'error';
       line-height: 1.55;
       outline: none;
     }
-    textarea:focus { border-color: rgba(79,163,165,.5); box-shadow: 0 0 0 3px rgba(79,163,165,.1); }
+    textarea:focus { border-color: rgba(37,99,235,.5); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
     textarea:disabled { opacity: .4; cursor: not-allowed; }
-    .journal-message { margin: 0; font-weight: 800; font-size: .88rem; color: #5d9278; }
-    .journal-message--error { color: #c97a86; }
-    .journal-message--saved { color: #5d9278; }
+    .journal-message { margin: 0; font-weight: 800; font-size: var(--sim-fs-sm, 0.84rem); color: var(--siep-primary, #6D28D9); }
+    .journal-message--error { color: var(--siep-danger, #BE123C); }
+    .journal-message--saved { color: var(--siep-adequate, #2563EB); }
     .encrypt-note {
       display: flex; gap: 8px; align-items: center;
-      margin: 0; font-size: .7rem;
+      margin: 0; font-size: var(--sim-fs-caption, 0.7rem);
       color: rgba(232,240,244,.28);
       border-top: 1px solid rgba(255,255,255,.06);
       padding-top: 12px;

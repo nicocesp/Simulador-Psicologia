@@ -1,0 +1,26 @@
+<main class="office-preview" id="main-content" tabindex="-1">
+  <header class="office-preview__bar" aria-label="Barra de preview">
+    <a class="office-preview__back" routerLink="/portal/simulador">Volver al simulador</a>
+    <p class="office-preview__title">Oficina Pixel Art - Preview 1:1</p>
+  </header>
+
+  <section class="office-preview__stage siep-simulator__office-ambient" aria-label="Escena de oficina a tamaño completo">
+    <app-siep-office-scene scale="full">
+      <app-simulation-scene-interactives
+        sceneOverlay
+        [elements]="previewInteractives"
+        [enablePointerEvents]="true" />
+    </app-siep-office-scene>
+
+    <div
+      id="simulatorCharacterStage"
+      class="office-preview__phaser-slot"
+      data-siep-character-stage="single"
+      aria-hidden="true"
+      role="presentation"></div>
+  </section>
+
+  <p class="office-preview__mobile-msg" role="status">
+    La preview de la oficina no está disponible en pantallas de 560px o menos.
+  </p>
+</main>

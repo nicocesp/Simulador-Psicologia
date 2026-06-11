@@ -56,7 +56,9 @@ import { mapAgregarEstudianteError } from '../../core/api/grupo-error.utils';
 
       <!-- Lista de grupos -->
       <mat-card class="table-card">
-        <mat-card-content>
+        <mat-card-content
+          class="siep-hscroll-hint"
+          aria-label="Tabla de grupos. Desliza horizontalmente para ver más columnas.">
           @if (!loading() && !grupos().length) {
             <p class="empty-state">No hay grupos registrados.</p>
           } @else {
@@ -118,17 +120,26 @@ import { mapAgregarEstudianteError } from '../../core/api/grupo-error.utils';
   styles: [`
     .page-header { display: flex; align-items: center; margin-bottom: 24px; }
     .page-title { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; color: var(--siep-blue); margin: 0; letter-spacing: 0; }
-    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
-    .full-width { width: 100%; }
+    .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; }
+    .layout > mat-card { min-width: 0; }
+    .table-card mat-card-content { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .full-width { width: 100%; min-width: 540px; }
     .agregar-estudiante { margin-top: 16px; }
     .agregar-estudiante form { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
     .state-message { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; color: #8f2f3d; background: rgba(143, 47, 61, .1); font-weight: 700; }
     .empty-state { margin: 16px 0; color: var(--psy-muted); font-weight: 700; }
     .mensaje { color: var(--psy-green-deep); font-size: .88rem; font-weight: 700; }
+    .mensaje--error { color: var(--siep-danger); }
     .mensaje--error { color: #8f2f3d; }
-    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .form-card .psy-button { width: 100%; }
+    }
     @media (max-width: 560px) {
+      .full-width { min-width: 500px; }
       form .psy-button, .agregar-estudiante .psy-button { width: 100%; }
+      .agregar-estudiante form { display: grid; }
+      .agregar-estudiante form mat-form-field { width: 100%; }
     }
   `]
 })

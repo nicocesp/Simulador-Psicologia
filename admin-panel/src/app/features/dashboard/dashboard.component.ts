@@ -12,6 +12,8 @@ import { SimulationService } from '../../core/api/simulation.service';
 import { AdminUser, UserAdminService } from '../../core/api/user-admin.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { APP_BRAND } from '../../core/config/brand.config';
+import { SiepIconTokenComponent } from '../../shared/visual/siep-icon-token.component';
+import { SiepParticleLayerComponent } from '../../shared/visual/siep-particle-layer.component';
 import { Dashboard } from '../../core/models/sesion.model';
 import {
   RecentAttempt,
@@ -84,7 +86,7 @@ interface DecisionSlice {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatChipsModule, MatIconModule, MatTableModule],
+  imports: [CommonModule, RouterLink, MatChipsModule, MatIconModule, MatTableModule, SiepIconTokenComponent, SiepParticleLayerComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -175,6 +177,18 @@ export class DashboardComponent implements OnInit {
     if (this.isProfesor()) return this.professorMetrics();
     if (this.isEstudiante()) return this.studentMetrics();
     return [];
+  }
+
+  tokenAccent(tone: DashboardMetric['badgeClass'] | LearningGap['color'] | 'red'): string {
+    switch (tone) {
+      case 'green': return '#16a34a';
+      case 'blue': return '#2563eb';
+      case 'orange': return '#d97706';
+      case 'red': return '#be123c';
+      case 'neutral': return '#64748b';
+      case 'purple':
+      default: return '#6d28d9';
+    }
   }
 
   quickActions(): QuickAction[] {
@@ -458,7 +472,7 @@ export class DashboardComponent implements OnInit {
     const roles = [
       { label: 'Estudiantes', role: 'ESTUDIANTE', tone: 'purple' as const },
       { label: 'Profesores', role: 'PROFESOR', tone: 'blue' as const },
-      { label: 'Administradores', role: 'ADMIN', tone: 'green' as const }
+      { label: 'Administradores', role: 'ADMIN', tone: 'purple' as const }
     ];
     const max = Math.max(...roles.map(r => users.filter(u => u.role === r.role).length), 1);
     return roles.map(r => ({

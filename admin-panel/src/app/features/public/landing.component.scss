@@ -1,15 +1,15 @@
 :host {
   display: block;
-  --landing-navy: #0c1222;
-  --landing-navy-soft: #151d32;
-  --landing-purple: #7c3aed;
-  --landing-purple-light: #a78bfa;
-  --landing-purple-glow: rgba(124, 58, 237, 0.35);
-  --landing-ink: #0f172a;
-  --landing-muted: #64748b;
-  --landing-border: #e2e8f0;
-  --landing-surface: #ffffff;
-  --landing-muted-bg: #f8fafc;
+  --landing-navy: var(--siep-deep, #1E1B4B);
+  --landing-navy-soft: #2E1065;
+  --landing-purple: var(--siep-primary, #6D28D9);
+  --landing-purple-light: var(--siep-lavender, #C4B5FD);
+  --landing-purple-glow: rgba(109, 40, 217, 0.35);
+  --landing-ink: var(--siep-text, #111827);
+  --landing-muted: var(--siep-muted, #6B6478);
+  --landing-border: var(--siep-border, #DDD6FE);
+  --landing-surface: var(--siep-card, #FFFBF5);
+  --landing-muted-bg: var(--siep-bg, #F5F3FF);
   --landing-radius: 16px;
   --landing-radius-lg: 20px;
   --landing-max: 1140px;
@@ -26,14 +26,14 @@
 }
 
 .landing-accent {
-  background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 50%, #c084fc 100%);
+  background: linear-gradient(135deg, var(--siep-lavender) 0%, var(--siep-primary) 50%, #A78BFA 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .landing-accent--dark {
-  background: linear-gradient(135deg, #7c3aed, #6366f1);
+  background: linear-gradient(135deg, var(--siep-primary), var(--siep-info));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -64,21 +64,8 @@
   min-height: 44px;
 }
 
-.landing-nav__icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #7c3aed, #6366f1);
-  box-shadow: 0 4px 16px var(--landing-purple-glow);
-}
-
-.landing-nav__icon mat-icon {
-  color: #fff;
-  font-size: 22px;
-  width: 22px;
-  height: 22px;
+.landing-nav__brand app-siep-icon-token {
+  --token-size: 42px;
 }
 
 .landing-nav__text strong {
@@ -236,6 +223,7 @@
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.02em;
+  color: #f5f3ff;
 }
 
 .landing-hero__lead {
@@ -364,20 +352,9 @@
   background: rgba(8, 6, 24, 0.88);
 }
 
-.landing-preview-pixel__info-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: rgba(155, 61, 255, 0.2);
-  color: #c4b5fd;
-}
-
-.landing-preview-pixel__info-icon mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
+.landing-preview-pixel__info-card app-siep-icon-token {
+  --token-size: 34px;
+  --token-accent: #a78bfa;
 }
 
 .landing-preview-pixel__info-label {
@@ -513,28 +490,11 @@
   border: 1px solid var(--landing-border);
   border-radius: var(--landing-radius);
   background: var(--landing-surface);
-  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
-  transition: transform 200ms ease, box-shadow 200ms ease;
 }
 
-.landing-case-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
-}
-
-.landing-case-card__icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+.landing-case-card app-siep-icon-token {
   margin-bottom: 16px;
-}
-
-.landing-case-card__icon mat-icon {
-  font-size: 24px;
-  width: 24px;
-  height: 24px;
+  --token-size: 50px;
 }
 
 .landing-case-card h3 {
@@ -592,19 +552,8 @@
   margin-bottom: 12px;
 }
 
-.landing-workflow__icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+.landing-workflow__step app-siep-icon-token {
   margin: 0 auto 14px;
-}
-
-.landing-workflow__icon mat-icon {
-  font-size: 28px;
-  width: 28px;
-  height: 28px;
 }
 
 .landing-workflow__step h3 {
@@ -642,22 +591,11 @@
   border: 1px solid var(--landing-border);
   border-radius: var(--landing-radius);
   background: var(--landing-surface);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
 }
 
-.landing-role-card__icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+.landing-role-card app-siep-icon-token {
   margin-bottom: 16px;
-}
-
-.landing-role-card__icon mat-icon {
-  font-size: 26px;
-  width: 26px;
-  height: 26px;
+  --token-size: 54px;
 }
 
 .landing-role-card h3 {
@@ -709,21 +647,9 @@
   text-align: center;
 }
 
-.landing-ethics__icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
+.landing-ethics__item app-siep-icon-token {
   margin: 0 auto 12px;
-  border-radius: 14px;
-  background: rgba(124, 58, 237, 0.1);
-  color: var(--landing-purple);
-}
-
-.landing-ethics__icon mat-icon {
-  font-size: 26px;
-  width: 26px;
-  height: 26px;
+  --token-size: 54px;
 }
 
 .landing-ethics__item h3 {
@@ -760,21 +686,9 @@
   box-shadow: 0 20px 48px rgba(12, 18, 34, 0.25);
 }
 
-.landing-cta__icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #7c3aed, #6366f1);
+.landing-cta__inner app-siep-icon-token {
+  --token-size: 56px;
   flex-shrink: 0;
-}
-
-.landing-cta__icon mat-icon {
-  font-size: 28px;
-  width: 28px;
-  height: 28px;
-  color: #fff;
 }
 
 .landing-cta__text {
@@ -925,8 +839,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .landing-case-card:hover {
-    transform: none;
-  }
-}

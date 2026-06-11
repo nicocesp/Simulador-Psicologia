@@ -154,7 +154,7 @@ import { CasoRequest } from '../../core/models/caso.model';
     .escenario-block, .escenario-section { border: 1px solid var(--siep-border); border-radius: 12px; padding: 16px; margin-bottom: 16px; background: var(--siep-surface); }
     .pregunta-block { border-left: 3px solid var(--siep-blue-soft); padding-left: 16px; margin: 12px 0; }
     .opcion-block { background: var(--siep-bg); border-radius: 8px; padding: 12px; margin: 8px 0; }
-    .state-message { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; color: var(--psy-green-deep); background: rgba(66, 141, 101, .1); font-weight: 700; }
+    .state-message { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; color: var(--psy-green-deep); background: var(--siep-adequate-soft); font-weight: 700; }
     .state-message--error { color: #8f2f3d; background: rgba(143, 47, 61, .1); }
     @media (max-width: 560px) {
       .page-header, .step-actions { display: grid; }

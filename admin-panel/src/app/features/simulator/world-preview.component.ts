@@ -69,7 +69,7 @@ interface EphemeralScore {
           }
           @if (ephemeral(); as score) {
             <span class="info-chip score-chip">Puntaje: {{ score.accumulatedScore }}</span>
-            <span class="info-chip stress-chip">Estres: {{ score.stressIndex }}%</span>
+            <span class="info-chip stress-chip">Estrés: {{ score.stressIndex }}%</span>
             <span class="info-chip">Interacciones: {{ score.interactionsCount }}</span>
           }
         </div>
@@ -202,7 +202,7 @@ interface EphemeralScore {
       align-items: center;
       padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(79,163,165,.12);
+      background: rgba(37,99,235,.12);
       color: var(--psy-teal-deep, #2a6f6f);
       font-size: .84rem;
       font-weight: 800;
@@ -539,7 +539,7 @@ export class WorldPreviewComponent implements OnInit {
       label: tool.label,
       type: 'TOOL',
       x: 0, y: 0, width: 0, height: 0,
-      color: '#4FA3A5',
+      color: '#2563EB',
       icon: tool.icon,
       shortCode: tool.code.slice(0, 4),
       collision: false,

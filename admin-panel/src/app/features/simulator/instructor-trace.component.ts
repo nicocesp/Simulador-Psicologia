@@ -13,7 +13,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
   imports: [CommonModule, FormsModule, MatIconModule, MatProgressBarModule],
   template: `
     <section class="teacher-review-page">
-      <header class="teacher-review-hero pixel-panel" aria-labelledby="teacher-review-title">
+      <header class="teacher-review-hero pixel-panel siep-soft-panel" aria-labelledby="teacher-review-title">
         <div class="teacher-review-hero__copy">
           <p class="psy-eyebrow">Panel docente</p>
           <h1 id="teacher-review-title">Revisión formativa del intento</h1>
@@ -62,11 +62,12 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
           <div class="attempt-list__items">
             @for (attempt of attempts(); track attempt.attemptId) {
               <button
-                class="attempt-card pixel-card"
+                class="attempt-card pixel-card siep-interactive-card"
                 [class.attempt-card--active]="selectedAttemptId() === attempt.attemptId"
                 type="button"
                 (click)="open(attempt)"
                 [attr.aria-pressed]="selectedAttemptId() === attempt.attemptId"
+                [attr.aria-label]="'Ver trazabilidad de ' + clean(attempt.studentAlias, 'Estudiante') + ': ' + statusLabel(attempt.status) + ', puntaje ' + attempt.accumulatedScore"
               >
                 <span class="attempt-card__top">
                   <strong>{{ clean(attempt.studentAlias, 'Estudiante') }}</strong>
@@ -106,31 +107,31 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
             </section>
 
             <section class="review-summary-grid" aria-label="Resumen de revisión">
-              <article class="review-summary-card pixel-card">
+              <article class="review-summary-card pixel-card siep-interactive-card">
                 <span>Total decisiones</span>
                 <strong>{{ totalDecisions(item) }}</strong>
               </article>
-              <article class="review-summary-card review-summary-card--adequate pixel-card">
+              <article class="review-summary-card review-summary-card--adequate pixel-card siep-interactive-card">
                 <span>Adecuadas</span>
                 <strong>{{ item.adequateDecisions }}</strong>
               </article>
-              <article class="review-summary-card review-summary-card--risky pixel-card">
+              <article class="review-summary-card review-summary-card--risky pixel-card siep-interactive-card">
                 <span>Riesgosas</span>
                 <strong>{{ item.riskyDecisions }}</strong>
               </article>
-              <article class="review-summary-card review-summary-card--inadequate pixel-card">
+              <article class="review-summary-card review-summary-card--inadequate pixel-card siep-interactive-card">
                 <span>Inadecuadas</span>
                 <strong>{{ item.inadequateDecisions }}</strong>
               </article>
-              <article class="review-summary-card pixel-card">
+              <article class="review-summary-card pixel-card siep-interactive-card">
                 <span>Reflexiones</span>
                 <strong>{{ item.reflections.length }}</strong>
               </article>
-              <article class="review-summary-card pixel-card">
+              <article class="review-summary-card pixel-card siep-interactive-card">
                 <span>Evaluación</span>
                 <strong>{{ item.rubricEvaluations.length ? 'Aplicada' : 'Pendiente' }}</strong>
               </article>
-              <article class="review-summary-card pixel-card">
+              <article class="review-summary-card pixel-card siep-interactive-card">
                 <span>Tiempo total</span>
                 <strong>{{ formatDuration(item.totalDurationSeconds) }}</strong>
               </article>
@@ -145,7 +146,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
                   </div>
                 </div>
                 @for (phase of item.phaseDurations; track phase.nodeId + '-' + $index) {
-                  <article class="trace-event-card pixel-card">
+                  <article class="trace-event-card pixel-card siep-timeline-node">
                     <div class="trace-event-card__body">
                       <div class="trace-event-card__top">
                         <strong>{{ clean(phase.nodeTitle, 'Escenario') }}</strong>
@@ -177,7 +178,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
               }
 
               @for (event of item.events; track $index) {
-                <article class="trace-event-card pixel-card" [ngClass]="eventClass(event)">
+                <article class="trace-event-card pixel-card siep-timeline-node" [ngClass]="eventClass(event)">
                   <div class="trace-event-card__marker" aria-hidden="true">
                     <mat-icon>{{ iconFor(event.type) }}</mat-icon>
                   </div>
@@ -220,7 +221,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
 
               <div class="reflection-grid">
                 @for (reflection of item.reflections; track reflection.nodeId) {
-                  <article class="reflection-card pixel-card">
+                  <article class="reflection-card pixel-card siep-interactive-card">
                     <div class="reflection-card__top">
                       <strong>{{ clean(reflection.nodeTitle, 'Escenario') }}</strong>
                       @if (reflection.locked) {
@@ -336,7 +337,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
   styles: [`
     :host {
       display: block;
-      color: #183047;
+      color: var(--siep-text, #111827);
     }
 
     .teacher-review-page {
@@ -348,9 +349,9 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
 
     .pixel-panel,
     .pixel-card {
-      border: 2px solid #2b4d6f;
-      box-shadow: 6px 6px 0 rgba(43, 77, 111, .16);
-      background: #fbfdff;
+      border: 2px solid rgba(196, 181, 253, .48);
+      box-shadow: 6px 6px 0 rgba(76, 29, 149, .09);
+      background: var(--siep-card, #FFFBF5);
     }
 
     .pixel-panel {
@@ -369,8 +370,8 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       justify-content: space-between;
       gap: 18px;
       background:
-        linear-gradient(135deg, rgba(232, 246, 255, .94), rgba(250, 246, 255, .94)),
-        repeating-linear-gradient(0deg, rgba(43, 77, 111, .06) 0 2px, transparent 2px 12px);
+        linear-gradient(135deg, rgba(237, 233, 254, .94), rgba(255, 251, 245, .96)),
+        repeating-linear-gradient(0deg, rgba(109, 40, 217, .05) 0 2px, transparent 2px 12px);
     }
 
     .teacher-review-hero__copy {
@@ -383,7 +384,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       font-size: clamp(2rem, 4vw, 3rem);
       letter-spacing: 0;
       line-height: 1.05;
-      color: #1d3350;
+      color: var(--siep-deep, #1E1B4B);
     }
 
     .teacher-review-hero p:not(.psy-eyebrow),
@@ -393,7 +394,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
     .rubric-criterion-card p,
     .feedback-panel__form p,
     .teacher-empty p {
-      color: #53687d;
+      color: var(--siep-muted, #6B6478);
       line-height: 1.55;
       margin: 6px 0 0;
     }
@@ -417,10 +418,10 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       align-items: center;
       min-height: 30px;
       padding: 5px 9px;
-      border: 2px solid #2b4d6f;
+      border: 2px solid rgba(109, 40, 217, .2);
       border-radius: 6px;
-      background: #eef7ff;
-      color: #1d3350;
+      background: var(--siep-primary-soft, #EDE9FE);
+      color: var(--siep-primary-dark, #4C1D95);
       font-size: .78rem;
       font-weight: 800;
       line-height: 1;
@@ -429,20 +430,20 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
 
     .pixel-badge--role {
       background: #f4edff;
-      border-color: #6f4caf;
-      color: #482a7d;
+      border-color: var(--siep-primary, #6D28D9);
+      color: var(--siep-primary-dark, #4C1D95);
     }
 
     .pixel-badge--status,
     .pixel-badge--completed {
-      background: #e9f8ef;
-      border-color: #2d7d50;
-      color: #1f6540;
+      background: var(--siep-adequate-soft, #DBEAFE);
+      border-color: var(--siep-adequate, #2563EB);
+      color: #1D4ED8;
     }
 
     .pixel-badge--progress {
-      background: #fff7e8;
-      border-color: #b06a25;
+      background: var(--siep-warning-soft, #FEF3C7);
+      border-color: var(--siep-warning, #D97706);
       color: #76501e;
     }
 
@@ -496,7 +497,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       margin: 0;
       font-family: 'Poppins', system-ui, sans-serif;
       letter-spacing: 0;
-      color: #1d3350;
+      color: var(--siep-deep, #1E1B4B);
     }
 
     .attempt-list__items,
@@ -521,18 +522,18 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
     .attempt-card:focus-visible {
       transform: translate(-2px, -2px);
       box-shadow: 8px 8px 0 rgba(43, 77, 111, .2);
-      border-color: #6f4caf;
-      outline: 3px solid rgba(111, 76, 175, .22);
+      border-color: var(--siep-primary, #6D28D9);
+      outline: 3px solid rgba(196, 181, 253, .42);
       outline-offset: 2px;
     }
 
     .attempt-card--active {
       background: #f4edff;
-      border-color: #6f4caf;
+      border-color: var(--siep-primary, #6D28D9);
     }
 
     .attempt-card__case {
-      color: #1d3350;
+      color: var(--siep-deep, #1E1B4B);
       font-weight: 800;
       line-height: 1.35;
     }
@@ -542,14 +543,14 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      color: #53687d;
+      color: var(--siep-muted, #6B6478);
       font-size: .88rem;
       font-weight: 700;
     }
 
     .attempt-card__action {
       align-items: center;
-      color: #482a7d;
+      color: var(--siep-primary-dark, #4C1D95);
     }
 
     .attempt-card__action mat-icon {
@@ -561,7 +562,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
     .attempt-overview {
       display: grid;
       gap: 14px;
-      background: #f8fcff;
+      background: var(--siep-bg, #F5F3FF);
     }
 
     .review-summary-grid {
@@ -575,32 +576,32 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       gap: 8px;
       min-height: 92px;
       padding: 12px;
-      border-left: 8px solid #5d7fa4;
+      border-left: 8px solid var(--siep-info, #4338CA);
     }
 
     .review-summary-card span {
-      color: #53687d;
+      color: var(--siep-muted, #6B6478);
       font-size: .82rem;
       font-weight: 800;
       text-transform: uppercase;
     }
 
     .review-summary-card strong {
-      color: #1d3350;
+      color: var(--siep-deep, #1E1B4B);
       font-size: clamp(1.35rem, 2vw, 2rem);
       line-height: 1;
     }
 
     .review-summary-card--adequate {
-      border-left-color: #2d7d50;
+      border-left-color: var(--siep-adequate, #2563EB);
     }
 
     .review-summary-card--risky {
-      border-left-color: #c4751f;
+      border-left-color: var(--siep-warning, #D97706);
     }
 
     .review-summary-card--inadequate {
-      border-left-color: #ad3b50;
+      border-left-color: var(--siep-danger, #BE123C);
     }
 
     .trace-event-card {
@@ -608,22 +609,22 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       grid-template-columns: auto minmax(0, 1fr);
       gap: 12px;
       padding: 14px;
-      border-left: 8px solid #5d7fa4;
+      border-left: 8px solid var(--siep-info, #4338CA);
     }
 
     .trace-event-card--adequate {
-      border-left-color: #2d7d50;
-      background: #f6fff8;
+      border-left-color: var(--siep-adequate, #2563EB);
+      background: var(--siep-adequate-soft, #DBEAFE);
     }
 
     .trace-event-card--risky {
-      border-left-color: #c4751f;
-      background: #fff9ef;
+      border-left-color: var(--siep-warning, #D97706);
+      background: var(--siep-warning-soft, #FEF3C7);
     }
 
     .trace-event-card--inadequate {
-      border-left-color: #ad3b50;
-      background: #fff4f6;
+      border-left-color: var(--siep-danger, #BE123C);
+      background: var(--siep-danger-soft, #FFE4E6);
     }
 
     .trace-event-card__marker {
@@ -631,10 +632,10 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       place-items: center;
       width: 42px;
       height: 42px;
-      border: 2px solid #2b4d6f;
+      border: 2px solid var(--siep-primary-dark, #4C1D95);
       border-radius: 6px;
-      background: #eef7ff;
-      color: #1d3350;
+      background: var(--siep-info-soft, #E0E7FF);
+      color: var(--siep-deep, #1E1B4B);
     }
 
     .trace-event-card__body {
@@ -643,7 +644,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
 
     .trace-event-card__body strong,
     .reflection-card strong {
-      color: #1d3350;
+      color: var(--siep-deep, #1E1B4B);
     }
 
     .trace-event-card__node {
@@ -653,7 +654,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
     .trace-event-card small,
     .rubric-criterion-card small {
       display: block;
-      color: #53687d;
+      color: var(--siep-muted, #6B6478);
       font-weight: 700;
       margin-top: 8px;
     }
@@ -664,12 +665,12 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
 
     .reflection-card {
       padding: 14px;
-      background: #f8fcff;
+      background: var(--siep-bg, #F5F3FF);
     }
 
     .rubric-panel {
       background: #fdfcff;
-      border-color: #6f4caf;
+      border-color: var(--siep-primary, #6D28D9);
     }
 
     .rubric-total {
@@ -677,10 +678,10 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       gap: 4px;
       min-width: 120px;
       padding: 10px;
-      border: 2px solid #6f4caf;
+      border: 2px solid var(--siep-primary, #6D28D9);
       border-radius: 6px;
       background: #f4edff;
-      color: #482a7d;
+      color: var(--siep-primary-dark, #4C1D95);
       text-align: center;
     }
 
@@ -715,14 +716,14 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
     }
 
     label {
-      color: #1d3350;
+      color: var(--siep-deep, #1E1B4B);
       font-weight: 900;
     }
 
     input,
     textarea {
       width: 100%;
-      border: 2px solid #2b4d6f;
+      border: 2px solid var(--siep-primary-dark, #4C1D95);
       border-radius: 6px;
       background: #ffffff;
       color: #183047;
@@ -747,7 +748,7 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
     .pixel-button:focus-visible {
       outline: 3px solid rgba(111, 76, 175, .28);
       outline-offset: 2px;
-      border-color: #6f4caf;
+      border-color: var(--siep-primary, #6D28D9);
     }
 
     input[aria-invalid='true'] {
@@ -772,18 +773,18 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       gap: 8px;
       min-height: 46px;
       padding: 0 16px;
-      border: 2px solid #2b4d6f;
+      border: 2px solid var(--siep-primary-dark, #4C1D95);
       border-radius: 6px;
       background: #ffffff;
       box-shadow: 4px 4px 0 rgba(43, 77, 111, .18);
-      color: #1d3350;
+      color: var(--siep-deep, #1E1B4B);
       font-weight: 900;
       cursor: pointer;
     }
 
     .pixel-button--primary {
-      background: #6f4caf;
-      border-color: #482a7d;
+      background: var(--siep-primary, #6D28D9);
+      border-color: var(--siep-primary-dark, #4C1D95);
       color: #ffffff;
     }
 
@@ -804,14 +805,14 @@ import { AttemptTrace, RecentAttempt, RubricCriterionView, RubricEvaluationView,
       justify-items: center;
       gap: 8px;
       padding: 18px;
-      border: 2px dashed #8aa4be;
+      border: 2px dashed var(--siep-border, #DDD6FE);
       border-radius: 6px;
-      background: #f8fcff;
+      background: var(--siep-bg, #F5F3FF);
       text-align: center;
     }
 
     .teacher-empty mat-icon {
-      color: #5d7fa4;
+      color: var(--siep-info, #4338CA);
       font-size: 42px;
       width: 42px;
       height: 42px;

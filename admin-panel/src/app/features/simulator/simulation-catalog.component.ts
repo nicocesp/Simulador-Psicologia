@@ -6,11 +6,12 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { SimulationService } from '../../core/api/simulation.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { AttemptCompletionReport, SimulationCaseSummary, StudentAttemptSummary } from '../../core/models/simulation.model';
+import { SiepIconTokenComponent } from '../../shared/visual/siep-icon-token.component';
 
 @Component({
   selector: 'app-simulation-catalog',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatProgressBarModule],
+  imports: [CommonModule, MatIconModule, MatProgressBarModule, SiepIconTokenComponent],
   template: `
     <section class="sim-catalog">
       <header class="catalog-hero liquid-glass">
@@ -22,9 +23,7 @@ import { AttemptCompletionReport, SimulationCaseSummary, StudentAttemptSummary }
             retroalimentación formativa sobre impacto, riesgo y rutas de atención.
           </p>
         </div>
-        <div class="hero-mark" aria-hidden="true">
-          <mat-icon>account_tree</mat-icon>
-        </div>
+        <app-siep-icon-token class="hero-mark" icon="account_tree" variant="workflow" label="Camino de casos"></app-siep-icon-token>
       </header>
 
       @if (loading()) {
@@ -33,7 +32,7 @@ import { AttemptCompletionReport, SimulationCaseSummary, StudentAttemptSummary }
 
       @if (error()) {
         <div class="state-card error-state" role="alert">
-          <mat-icon>error</mat-icon>
+          <app-siep-icon-token icon="error" variant="warning" label="Error"></app-siep-icon-token>
           <span>{{ error() }}</span>
         </div>
       }
@@ -69,7 +68,7 @@ import { AttemptCompletionReport, SimulationCaseSummary, StudentAttemptSummary }
 
       @if (!loading() && !cases().length && !error()) {
         <div class="state-card">
-          <mat-icon>inventory_2</mat-icon>
+          <app-siep-icon-token icon="inventory_2" variant="empty" label="Sin simulaciones asignadas"></app-siep-icon-token>
           <span>
             <strong>No tienes simulaciones asignadas en este momento.</strong>
             Cuando tu docente asigne un caso, aparecera aqui para iniciar el entrenamiento.
@@ -91,7 +90,7 @@ import { AttemptCompletionReport, SimulationCaseSummary, StudentAttemptSummary }
 
           @if (!historyLoading() && !history().length) {
             <div class="state-card">
-              <mat-icon>history</mat-icon>
+              <app-siep-icon-token icon="history" variant="empty" label="Sin historial"></app-siep-icon-token>
               <span>Aun no tienes intentos registrados. Cuando inicies una simulacion, aparecera aqui.</span>
             </div>
           }
@@ -197,19 +196,9 @@ import { AttemptCompletionReport, SimulationCaseSummary, StudentAttemptSummary }
       line-height: 1.7;
     }
     .hero-mark {
-      display: grid;
-      place-items: center;
       flex: 0 0 auto;
-      width: 92px;
-      height: 92px;
-      border-radius: 24px;
-      background: rgba(79,124,172,.12);
-      color: var(--psy-blue-deep);
-    }
-    .hero-mark mat-icon {
-      font-size: 46px;
-      width: 46px;
-      height: 46px;
+      --token-size: 92px;
+      --token-accent: var(--siep-primary, #6d28d9);
     }
     .case-grid {
       display: grid;
@@ -378,9 +367,7 @@ import { AttemptCompletionReport, SimulationCaseSummary, StudentAttemptSummary }
         display: grid;
       }
       .hero-mark {
-        width: 64px;
-        height: 64px;
-        border-radius: 18px;
+        --token-size: 64px;
       }
       .history-card,
       .history-actions .psy-button {

@@ -1,0 +1,757 @@
+/*
+ * SIEP Simulator — Opción final (progreso inferior, ancho completo)
+ *
+ * Fila principal: [ left-rail (camino + minimapa) | phaser(0) | scene-stack ]
+ * Pie: barra de progreso horizontal + leyenda de secuencias
+ */
+
+:host {
+  display: block;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  --sim-ink: #e8ecff;
+  --sim-muted: rgba(232, 236, 255, .72);
+  --sim-purple: #9b3dff;
+  --sim-cyan: #5ce4ff;
+  --sim-shadow: 0 6px 0 rgba(46, 16, 101, .72), 0 18px 36px rgba(0, 0, 0, .34);
+  --sim-side-mirror-w: 12px;
+  --sim-panel-pad: 14px;
+  --sim-section-divider: rgba(155, 61, 255, .24);
+}
+
+.siep-simulator {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--sim-ink);
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 20%, rgba(124, 58, 237, .22) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 20% 80%, rgba(99, 102, 241, .12) 0%, transparent 50%),
+    linear-gradient(165deg, #0c1222 0%, #151d32 45%, #1a1040 100%);
+}
+
+/* Fondo landing: píxeles flotantes + resplandor morado */
+.siep-simulator__backdrop-particles {
+  z-index: 0;
+}
+
+.siep-simulator__backdrop-glow {
+  position: absolute;
+  z-index: 0;
+  inset: auto -20% -40% -20%;
+  height: min(42vh, 320px);
+  background: radial-gradient(ellipse at center, rgba(124, 58, 237, .15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.pixel-panel {
+  border: 2px solid rgba(155, 61, 255, .55);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(14, 8, 36, .88), rgba(8, 4, 22, .92));
+  box-shadow:
+    inset 0 0 0 2px rgba(196, 132, 252, .14),
+    0 0 0 3px rgba(91, 27, 184, .38),
+    var(--sim-shadow);
+}
+
+.pixel-panel--glass {
+  background: linear-gradient(180deg, rgba(10, 6, 28, .72), rgba(6, 4, 18, .78));
+  backdrop-filter: blur(8px);
+}
+
+.pixel-panel--hero {
+  border-color: rgba(155, 61, 255, .58);
+  box-shadow:
+    inset 0 0 0 2px rgba(196, 132, 252, .16),
+    0 0 0 3px rgba(91, 27, 184, .4),
+    0 0 24px rgba(155, 61, 255, .2),
+    var(--sim-shadow);
+}
+
+/* ── HUD ── */
+.siep-simulator__hud {
+  position: relative;
+  z-index: 70;
+  isolation: isolate;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 18px;
+  align-items: center;
+  margin: 10px var(--sim-panel-pad, 14px) 0;
+  padding: 12px var(--sim-panel-pad, 14px);
+  background: linear-gradient(180deg, rgba(10, 6, 28, .82), rgba(6, 4, 18, .88));
+  backdrop-filter: blur(8px);
+
+  > :not(app-siep-particle-layer) {
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 {
+    margin: 4px 0;
+    color: #fff;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: var(--sim-fs-headline, clamp(1.3rem, 2.2vw, 1.95rem));
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  p:not(.pixel-kicker) {
+    margin: 0;
+    color: var(--sim-muted);
+    font-size: var(--sim-fs-hud-sub, 0.96rem);
+    line-height: 1.45;
+  }
+}
+
+.siep-simulator__hud-copy { min-width: 0; }
+
+.pixel-kicker {
+  margin: 0;
+  color: #C4B5FD;
+  font-size: var(--sim-fs-kicker, 0.8rem);
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.siep-simulator__hud-meta,
+.resume-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.siep-simulator__hud-meta {
+  justify-content: flex-end;
+  max-width: 480px;
+}
+
+.pixel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid rgba(196, 181, 253, .36);
+  border-radius: 4px;
+  background: rgba(8, 6, 24, .72);
+  color: var(--sim-ink);
+  font-size: var(--sim-fs-sm, 0.84rem);
+  font-weight: 800;
+}
+
+.chip-mark,
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+
+.pixel-badge--purple { color: #C4B5FD; }
+.pixel-badge--blue { color: var(--sim-cyan); }
+.pixel-badge--green { color: #86EFAC; }
+
+/* ── Stage (ancho completo) ── */
+.siep-simulator__stage {
+  position: relative;
+  z-index: 66;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: stretch;
+  min-height: 0;
+  padding: 8px var(--sim-panel-pad, 14px) var(--sim-panel-pad, 14px);
+  pointer-events: none;
+}
+
+.siep-simulator__cluster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sim-path-gap, 10px);
+  width: 100%;
+  max-width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.siep-simulator__main-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sim-path-gap, 10px);
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+
+/* ── Tira unificada camino / mapa RPG ── */
+.siep-simulator__path-rail {
+  flex: 0 0 var(--sim-path-rail-w, 176px);
+  align-self: stretch;
+  width: var(--sim-path-rail-w, 176px);
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  padding: var(--sim-panel-pad, 14px) 10px 10px;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+/* ── Phaser inactivo ── */
+.siep-simulator__phaser-slot {
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+  max-width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── Scene-stack: escenario | opciones | pedagógico ── */
+.siep-simulator__scene-stack {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.siep-simulator__workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sim-pedagogy-slim-w, 58px);
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(10, 8, 28, .38), rgba(14, 10, 34, .52));
+  pointer-events: auto;
+}
+
+.siep-simulator__decision-card {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: auto;
+  position: relative;
+  z-index: 2;
+}
+
+.siep-simulator__decision-card ::ng-deep .node-decision-card {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.siep-simulator__pedagogy--slim {
+  min-width: 0;
+  min-height: 0;
+  width: var(--sim-pedagogy-slim-w, 58px);
+  padding: var(--sim-panel-pad, 14px) 6px;
+  border-left: 1px solid var(--sim-section-divider, rgba(155, 61, 255, .24));
+  background: linear-gradient(180deg, rgba(10, 6, 28, .42), rgba(6, 4, 18, .55));
+}
+
+.siep-simulator__pedagogy--slim ::ng-deep .simulation-pedagogy__shell {
+  height: 100%;
+  padding: 4px 2px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.siep-simulator__pedagogy--slim ::ng-deep .simulation-pedagogy__grid {
+  justify-content: center;
+  gap: 10px;
+}
+
+.siep-simulator__pedagogy--bar {
+  grid-column: 1 / -1;
+  padding: 10px 12px;
+  border-top: 2px solid rgba(155, 61, 255, .32);
+  background: linear-gradient(180deg, rgba(10, 6, 28, .78), rgba(6, 4, 18, .85));
+}
+
+.siep-simulator__pedagogy--bar ::ng-deep .simulation-pedagogy__shell {
+  box-shadow: inset 0 0 0 1px rgba(196, 132, 252, .18);
+}
+
+/* ── Pie: barra de progreso ── */
+.siep-simulator__progress-footer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  pointer-events: auto;
+}
+
+.siep-simulator__progress-rail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--sim-progress-w, 44px);
+  padding: 10px var(--sim-panel-pad, 14px);
+}
+
+.siep-simulator__progress-caption {
+  margin: 0;
+  color: rgba(196, 181, 253, .82);
+  font-size: var(--sim-fs-micro, 0.64rem);
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: 0 0 12px rgba(155, 61, 255, .35);
+}
+
+.siep-simulator__progress-rail-label {
+  flex: 0 0 auto;
+  max-width: 140px;
+  padding: 6px 10px;
+  border: 1px solid rgba(196, 181, 253, .32);
+  border-radius: 3px;
+  background: rgba(76, 29, 149, .24);
+  color: rgba(196, 181, 253, .88);
+  font-size: var(--sim-fs-caption, 0.7rem);
+  font-weight: 900;
+  letter-spacing: .07em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.siep-simulator__progress-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (min-width: 561px) {
+  .siep-simulator__progress-strip--bottom {
+    justify-content: center;
+  }
+}
+
+.siep-simulator__progress-strip--bottom {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 61, 255, .45) transparent;
+  padding: 2px 4px;
+  touch-action: pan-x;
+}
+
+.siep-simulator__progress-connector {
+  flex: 1 1 12px;
+  min-width: 8px;
+  max-width: 28px;
+  height: 3px;
+  margin: auto 0;
+  border-radius: 1px;
+  background: rgba(100, 116, 139, .45);
+}
+
+.siep-simulator__progress-connector--done {
+  background: linear-gradient(90deg, rgba(92, 228, 255, .75), rgba(155, 61, 255, .55));
+  box-shadow: 0 0 8px rgba(92, 228, 255, .28);
+}
+
+.siep-simulator__progress-segment {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(40px, 5vw, 52px);
+  min-width: 40px;
+  max-width: 56px;
+  min-height: 40px;
+  padding: 0;
+  border: 2px solid rgba(100, 116, 139, .55);
+  border-radius: 3px;
+  background: rgba(30, 41, 59, .62);
+  color: rgba(226, 232, 240, .78);
+  font: inherit;
+  font-size: var(--sim-fs-progress, 0.84rem);
+  font-weight: 900;
+  cursor: not-allowed;
+  overflow: hidden;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22);
+  transition: box-shadow 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.siep-simulator__progress-segment:not(:disabled) {
+  cursor: pointer;
+}
+
+/* QA: hover solo en segmento activo (no visited). */
+.siep-simulator__progress-segment--active:not(:disabled):hover {
+  border-color: rgba(196, 181, 253, .72);
+  box-shadow: inset 0 -3px 0 rgba(46, 16, 101, .6), 0 0 14px rgba(155, 61, 255, .35);
+  transform: translateY(-1px);
+}
+
+.siep-simulator__progress-segment--visited:not(:disabled):hover {
+  transform: none;
+  border-color: rgba(92, 228, 255, .76);
+  box-shadow: inset 0 -3px 0 rgba(8, 47, 73, .7), 0 0 14px rgba(92, 228, 255, .22);
+}
+
+.siep-simulator__progress-fill {
+  position: absolute;
+  inset: 0;
+  opacity: .86;
+  background: rgba(100, 116, 139, .4);
+}
+
+.siep-simulator__progress-label,
+.siep-simulator__progress-lock {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.siep-simulator__progress-lock {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  margin: auto;
+  color: rgba(148, 163, 184, .85);
+}
+
+.siep-simulator__progress-segment--visited {
+  border-color: rgba(92, 228, 255, .76);
+  color: #e0fbff;
+  box-shadow: inset 0 -3px 0 rgba(8, 47, 73, .7), 0 0 14px rgba(92, 228, 255, .22);
+}
+
+.siep-simulator__progress-segment--visited .siep-simulator__progress-fill {
+  background: linear-gradient(90deg, rgba(34, 211, 238, .85), rgba(92, 228, 255, .52));
+}
+
+.siep-simulator__progress-segment--active {
+  border-color: rgba(196, 181, 253, .9);
+  color: #fff;
+  box-shadow: inset 0 -3px 0 rgba(46, 16, 101, .8), 0 0 20px rgba(155, 61, 255, .55);
+  animation: siep-progress-active-pulse 2.4s ease-in-out infinite;
+}
+
+.siep-simulator__progress-segment--active .siep-simulator__progress-fill {
+  background: linear-gradient(90deg, rgba(124, 58, 237, .92), rgba(92, 228, 255, .38));
+}
+
+.siep-simulator__progress-segment--locked {
+  cursor: not-allowed;
+  opacity: .72;
+}
+
+.siep-simulator__progress-segment--locked:hover {
+  transform: none;
+  border-color: rgba(100, 116, 139, .55);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22);
+}
+
+.siep-simulator__progress-segment--locked .siep-simulator__progress-fill {
+  background: rgba(71, 85, 105, .38);
+}
+
+@keyframes siep-progress-active-pulse {
+  0%, 100% { box-shadow: inset 0 -3px 0 rgba(46, 16, 101, .8), 0 0 16px rgba(155, 61, 255, .42); }
+  50% { box-shadow: inset 0 -3px 0 rgba(46, 16, 101, .8), 0 0 26px rgba(155, 61, 255, .68); }
+}
+
+/* ── Controles flotantes ── */
+.journal-toggle,
+.safe-exit-btn {
+  position: absolute;
+  z-index: 59;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(196, 181, 253, .32);
+  border-radius: 4px;
+  background: rgba(8, 12, 18, .76);
+  color: rgba(232, 236, 255, .7);
+  cursor: pointer;
+}
+
+.journal-toggle { bottom: 18px; right: 12px; }
+.journal-toggle--active { border-color: rgba(92, 228, 255, .75); color: var(--sim-cyan); }
+.safe-exit-btn { top: 120px; left: 24px; color: rgba(248, 113, 113, .72); }
+
+app-dialogue-panel.dialogue-layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+}
+
+app-journal-panel.journal-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(400px, 88vw);
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+app-journal-panel.journal-layer--open {
+  pointer-events: auto;
+}
+
+.stress-vignette,
+.scene-fade {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stress-vignette {
+  z-index: 90;
+  opacity: 0;
+  transition: opacity 1.2s cubic-bezier(.4, 0, .2, 1);
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(120, 40, 55, .22));
+}
+
+.vignette--active { opacity: var(--vignette-opacity, 0); }
+
+.scene-fade {
+  z-index: 200;
+  background: #0a0f14;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.scene-fade--active {
+  opacity: 1;
+  /* QA: no bloquear clics de la tarjeta durante la transición breve. */
+  pointer-events: none;
+}
+
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+}
+
+.error-overlay,
+.end-state-overlay,
+.resume-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 12, 18, .9);
+  color: var(--sim-ink);
+  text-align: center;
+}
+
+.resume-overlay { z-index: 400; }
+.end-state-overlay { z-index: 150; gap: 18px; }
+.resume-card { width: min(560px, 100%); padding: 28px; color: var(--sim-ink); text-align: left; }
+.resume-card p,
+.end-state-overlay p { margin: 0; color: var(--sim-muted); font-size: var(--sim-fs-body, 0.98rem); line-height: 1.6; }
+
+.end-state-overlay h3 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: var(--sim-fs-title, clamp(1.14rem, 2vw, 1.48rem));
+  line-height: 1.35;
+}
+
+.end-state-overlay .report-grid,
+.end-state-overlay .report-list {
+  font-size: var(--sim-fs-sm, 0.84rem);
+}
+
+.resume-metrics span { padding: 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, .06); font-size: var(--sim-fs-sm, 0.84rem); font-weight: 700; }
+.resume-metrics__risk,
+.report-grid__risk span { color: #FDE68A; }
+.resume-actions { display: grid; gap: 10px; margin-top: 14px; }
+
+.action-toast {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  z-index: 320;
+  max-width: min(92vw, 520px);
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: rgba(143, 47, 61, .92);
+  color: #fff;
+  font-size: var(--sim-fs-sm, 0.84rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ── Tablet 561–1100px ── */
+@media (max-width: 1100px) {
+  .siep-simulator__hud { grid-template-columns: minmax(0, 1fr); }
+  .siep-simulator__hud-meta { justify-content: flex-start; max-width: none; }
+
+  .siep-simulator__progress-rail {
+    min-height: var(--sim-progress-w, 40px);
+    padding: 8px var(--sim-panel-pad, 12px);
+    gap: 10px;
+  }
+
+  .siep-simulator__progress-rail-label {
+    max-width: 116px;
+    font-size: var(--sim-fs-micro, 0.64rem);
+  }
+
+  .siep-simulator__progress-segment {
+    min-width: 36px;
+    min-height: 36px;
+    font-size: var(--sim-fs-progress, 0.84rem);
+  }
+}
+
+/* ── Móvil ≤560px ── */
+@media (max-width: 560px) {
+  .siep-simulator {
+    position: relative;
+    min-height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .siep-simulator__hud {
+    margin: 10px;
+    padding: 14px;
+
+    h1 { white-space: normal; font-size: var(--sim-fs-title, clamp(1.14rem, 2vw, 1.48rem)); }
+  }
+
+  .siep-simulator__hud-meta { justify-content: flex-start; }
+
+  .siep-simulator__stage {
+    flex: none;
+    padding: 10px;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .siep-simulator__cluster {
+    flex: none;
+    gap: 12px;
+    max-height: none;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .siep-simulator__main-row {
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .siep-simulator__path-rail {
+    order: 1;
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .siep-simulator__scene-stack {
+    order: 2;
+    flex: none;
+    width: 100%;
+    min-height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .siep-simulator__workspace {
+    display: flex;
+    flex-direction: column;
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .siep-simulator__decision-card {
+    height: auto;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .siep-simulator__decision-card ::ng-deep .node-decision-card {
+    max-height: none;
+    height: auto;
+    overflow: visible;
+  }
+
+  .siep-simulator__progress-footer {
+    order: 3;
+    width: 100%;
+  }
+
+  .siep-simulator__progress-rail {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .siep-simulator__progress-rail-label {
+    max-width: none;
+    text-align: center;
+  }
+
+  .siep-simulator__progress-strip--bottom .siep-simulator__progress-segment {
+    flex: 0 0 40px;
+    min-width: 40px;
+  }
+
+  .siep-simulator__phaser-slot { display: none; }
+
+  .journal-toggle { position: fixed; bottom: 18px; right: 10px; }
+  .safe-exit-btn { position: fixed; top: auto; right: 10px; bottom: 70px; }
+  app-dialogue-panel.dialogue-layer,
+  app-journal-panel.journal-layer,
+  .end-state-overlay { position: fixed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siep-simulator__progress-segment--active,
+  .stress-vignette,
+  .scene-fade { animation: none; transition: none; }
+}

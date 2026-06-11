@@ -422,7 +422,7 @@ class DataDrivenWorldScene extends Phaser.Scene {
     const cx = zone.x + zone.width/2;
     const cy = zone.y + zone.height/2;
     const isDoor = /puerta|door/i.test(zone.label ?? '');
-    // Walls: solid dark panels; doors get a subtle teal accent
+    // Walls: solid dark panels; doors get a subtle blue-violet accent
     const themeClr = this.borderFor(this.world!.map.theme);
     this.add.rectangle(cx, cy, zone.width, zone.height,
       isDoor ? 0x0c1926 : 0x090d14, isDoor ? .92 : 1)
@@ -452,7 +452,7 @@ class DataDrivenWorldScene extends Phaser.Scene {
 
   private createMarker(object: MapObjectState) {
     const isExit = object.type === 'EXIT';
-    const color  = Number.parseInt(object.color.replace('#', ''), 16) || 0x4fa3a5;
+    const color  = Number.parseInt(object.color.replace('#', ''), 16) || 0x2563eb;
     const displayLabel = getSceneDisplayLabel(object, this.world?.map.key);
     const label  = this.add.text(0, 28, displayLabel, {
       fontFamily: 'Arial, sans-serif', fontSize: '11px', color: '#e8f0f4',
@@ -485,9 +485,9 @@ class DataDrivenWorldScene extends Phaser.Scene {
     this.markerData.set(object.key, object);
 
     if (isExit) {
-      const hintBg = this.add.rectangle(0, 0, 88, 22, 0x0e141a, .88).setStrokeStyle(1, 0x4fa3a5, .5);
+      const hintBg = this.add.rectangle(0, 0, 88, 22, 0x0e141a, .88).setStrokeStyle(1, 0x2563eb, .5);
       const hintTx = this.add.text(0, 0, `E  ${object.label} →`, {
-        fontFamily: 'Arial, sans-serif', fontSize: '11px', color: '#4fa3a5', fontStyle: 'bold'
+        fontFamily: 'Arial, sans-serif', fontSize: '11px', color: '#2563EB', fontStyle: 'bold'
       }).setOrigin(.5);
       const hint = this.add.container(object.x, object.y - 50, [hintBg, hintTx]).setDepth(25).setVisible(false);
       this.doorHints.set(object.key, hint);
@@ -620,7 +620,7 @@ class DataDrivenWorldScene extends Phaser.Scene {
       gap: 8px;
       z-index: 48;
     }
-    .touch-btn { background: rgba(8,12,18,.7); border-color: rgba(79,163,165,.3); color: #4fa3a5; }
+    .touch-btn { background: rgba(8,12,18,.7); border-color: rgba(37,99,235,.3); color: #2563EB; }
     .touch-interact { font-size: .82rem; }
     @media (max-width: 900px) { .touch-controls { display: grid; } }
   `]

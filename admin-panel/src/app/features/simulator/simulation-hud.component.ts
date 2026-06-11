@@ -73,7 +73,7 @@ type StressTier = 'calm' | 'moderate' | 'high' | 'critical';
       border-radius: 0 0 16px 16px;
       background: rgba(8,12,18,.84);
       backdrop-filter: blur(18px) saturate(120%);
-      border: 1px solid rgba(79,163,165,.18);
+      border: 1px solid rgba(37,99,235,.18);
       border-top: none;
       color: rgba(232,240,244,.9);
       transition: border-color var(--psy-motion-ui);
@@ -175,8 +175,8 @@ type StressTier = 'calm' | 'moderate' | 'high' | 'critical';
       min-width: 0;
       padding: 4px 10px;
       border-radius: 8px;
-      background: rgba(79,163,165,.08);
-      border: 1px solid rgba(79,163,165,.18);
+      background: rgba(37,99,235,.08);
+      border: 1px solid rgba(37,99,235,.18);
     }
     .hud-objective mat-icon {
       color: var(--siep-blue-soft);
@@ -256,14 +256,14 @@ export class SimulationHudComponent {
   });
 
   readonly stressColor = computed(() => ({
-    calm:     'var(--psy-teal-deep, #2a7a6e)',
+    calm:     'var(--siep-adequate, #2563EB)',
     moderate: '#7a8a3e',
     high:     '#b07830',
     critical: '#8b3145'
   })[this.stressTier()]);
 
   readonly stressMeterGradient = computed(() => ({
-    calm:     'linear-gradient(90deg, #8cbfa6, #4fa3a5)',
+    calm:     'linear-gradient(90deg, #93C5FD, #2563EB)',
     moderate: 'linear-gradient(90deg, #8cbfa6, #c4b55a)',
     high:     'linear-gradient(90deg, #c4b55a, #d4a050)',
     critical: 'linear-gradient(90deg, #d4a050, #a85062)'

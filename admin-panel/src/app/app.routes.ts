@@ -45,6 +45,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/simulator/simulation-play.component').then(m => m.SimulationPlayComponent)
       },
       {
+        path: 'office-preview',
+        loadComponent: () => import('./features/simulator/office-preview.component').then(m => m.OfficePreviewComponent)
+      },
+      {
         path: 'casos/:caseVersionId/editor',
         canActivate: [roleGuard('ADMIN')],
         loadComponent: () => import('./features/simulator/case-editor.component').then(m => m.CaseEditorComponent)

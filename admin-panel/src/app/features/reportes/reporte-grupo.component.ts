@@ -38,7 +38,7 @@ import { SimulationCaseSummary } from '../../core/models/simulation.model';
       <p>Consulta indicadores de seguimiento, desempeño y trazabilidad por cohorte y caso.</p>
     </header>
 
-    <mat-card class="filter-card">
+    <mat-card class="filter-card siep-soft-panel">
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="generar()" class="filter-form">
           <mat-form-field appearance="outline">
@@ -101,37 +101,37 @@ import { SimulationCaseSummary } from '../../core/models/simulation.model';
     <ng-container *ngIf="reporte()">
       @if (reporte()!.simulacion; as sim) {
         <div class="stats-grid">
-          <mat-card class="stat-card">
+          <mat-card class="stat-card siep-interactive-card">
             <mat-card-content>
               <div class="stat-value">{{ sim.totalIntentos }}</div>
               <div class="stat-label">Intentos simulación</div>
             </mat-card-content>
           </mat-card>
-          <mat-card class="stat-card">
+          <mat-card class="stat-card siep-interactive-card">
             <mat-card-content>
               <div class="stat-value">{{ sim.intentosCompletados }}</div>
               <div class="stat-label">Completados</div>
             </mat-card-content>
           </mat-card>
-          <mat-card class="stat-card">
+          <mat-card class="stat-card siep-interactive-card">
             <mat-card-content>
               <div class="stat-value">{{ sim.intentosEnProgreso }}</div>
               <div class="stat-label">En progreso</div>
             </mat-card-content>
           </mat-card>
-          <mat-card class="stat-card">
+          <mat-card class="stat-card siep-interactive-card">
             <mat-card-content>
               <div class="stat-value">{{ sim.puntajePromedio | number:'1.0-1' }}</div>
               <div class="stat-label">Puntaje profesional prom.</div>
             </mat-card-content>
           </mat-card>
-          <mat-card class="stat-card">
+          <mat-card class="stat-card siep-interactive-card">
             <mat-card-content>
               <div class="stat-value">{{ sim.decisionesAdecuadas }}</div>
               <div class="stat-label">Decisiones adecuadas</div>
             </mat-card-content>
           </mat-card>
-          <mat-card class="stat-card">
+          <mat-card class="stat-card siep-interactive-card">
             <mat-card-content>
               <div class="stat-value">{{ sim.bitacorasRegistradas }}</div>
               <div class="stat-label">Bitácoras registradas</div>
@@ -139,9 +139,11 @@ import { SimulationCaseSummary } from '../../core/models/simulation.model';
           </mat-card>
         </div>
 
-        <mat-card>
+        <mat-card class="report-table-card">
           <mat-card-header><mat-card-title>Simulación por estudiante</mat-card-title></mat-card-header>
-          <mat-card-content>
+          <mat-card-content
+            class="siep-hscroll-hint"
+            aria-label="Tabla de simulación por estudiante. Desliza horizontalmente para ver más columnas.">
             @if (!sim.estudiantes.length) {
               <p class="empty-state">No hay datos de estudiantes para este reporte.</p>
             } @else {
@@ -181,25 +183,25 @@ import { SimulationCaseSummary } from '../../core/models/simulation.model';
       }
 
       <div class="stats-grid" *ngIf="reporte()!.totalSesiones > 0">
-        <mat-card class="stat-card">
+        <mat-card class="stat-card siep-interactive-card">
           <mat-card-content>
             <div class="stat-value">{{ reporte()!.totalSesiones }}</div>
             <div class="stat-label">Sesiones completadas</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="stat-card">
+        <mat-card class="stat-card siep-interactive-card">
           <mat-card-content>
             <div class="stat-value">{{ reporte()!.puntajePromedio | number:'1.0-1' }}</div>
             <div class="stat-label">Puntaje promedio</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="stat-card">
+        <mat-card class="stat-card siep-interactive-card">
           <mat-card-content>
             <div class="stat-value">{{ reporte()!.tasaAciertos | number:'1.0-1' }}%</div>
             <div class="stat-label">Tasa de aciertos</div>
           </mat-card-content>
         </mat-card>
-        <mat-card class="stat-card">
+        <mat-card class="stat-card siep-interactive-card">
           <mat-card-content>
             <div class="stat-value">{{ reporte()!.tiempoPromedioMs | number:'1.0-0' }} ms</div>
             <div class="stat-label">Tiempo promedio por respuesta</div>
@@ -207,9 +209,11 @@ import { SimulationCaseSummary } from '../../core/models/simulation.model';
         </mat-card>
       </div>
 
-      <mat-card *ngIf="reporte()!.estudiantes.length">
+      <mat-card class="report-table-card" *ngIf="reporte()!.estudiantes.length">
         <mat-card-header><mat-card-title>Resultados por estudiante</mat-card-title></mat-card-header>
-        <mat-card-content>
+        <mat-card-content
+          class="siep-hscroll-hint"
+          aria-label="Tabla de resultados por estudiante. Desliza horizontalmente para ver más columnas.">
           <table mat-table [dataSource]="reporte()!.estudiantes" class="full-width">
             <ng-container matColumnDef="nombre">
               <th mat-header-cell *matHeaderCellDef>Estudiante</th>
@@ -258,17 +262,26 @@ import { SimulationCaseSummary } from '../../core/models/simulation.model';
     .filter-form { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
     .legacy-field { min-width: 220px; }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 0; }
-    .stat-card { border-left: 4px solid var(--siep-blue); }
-    .stat-value { font-size: 28px; font-weight: 800; color: var(--siep-blue); }
+    .stat-card { border-left: 6px solid var(--siep-primary); border-radius: 12px; }
+    .stat-card:nth-child(2n) { border-left-color: var(--siep-info); }
+    .stat-card:nth-child(3n) { border-left-color: var(--siep-warning); }
+    .stat-value { font-size: 28px; font-weight: 800; color: var(--siep-primary-dark); }
     .stat-label { font-size: .82rem; color: var(--siep-muted); margin-top: 4px; font-weight: 600; }
     .full-width { width: 100%; }
-    .state-message { margin: 0; padding: 12px 14px; border-radius: 12px; color: var(--psy-green-deep); background: rgba(66, 141, 101, .1); font-weight: 700; }
+    .report-table-card { overflow: hidden; }
+    .report-table-card mat-card-content { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .report-table-card .full-width { min-width: 680px; }
+    .full-width tr.mat-mdc-row { transition: background 140ms ease; }
+    .full-width tr.mat-mdc-row:hover { background: rgba(237, 233, 254, .52); }
+    .mat-mdc-chip { background: var(--siep-primary-soft) !important; color: var(--siep-primary-dark) !important; }
+    .state-message { margin: 0; padding: 12px 14px; border-radius: 12px; color: var(--siep-adequate); background: var(--siep-adequate-soft); font-weight: 700; }
     .state-message--error { color: #8f2f3d; background: rgba(143, 47, 61, .1); }
     .empty-state { margin: 0; color: var(--psy-muted); font-weight: 700; }
     @media (max-width: 980px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px) {
       .stats-grid { grid-template-columns: 1fr; }
       .filter-form .psy-button { width: 100%; }
+      .report-table-card .full-width { min-width: 560px; }
     }
   `]
 })

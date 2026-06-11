@@ -1,0 +1,84 @@
+<nav
+  class="path-rail"
+  [class.path-rail--stack-mobile]="stackMobile()"
+  aria-label="Mapa del camino formativo">
+  <p class="path-rail__kicker" aria-hidden="true">Camino</p>
+
+  <div class="path-rail__frame pixel-frame">
+    <!-- A: barra vita lateral -->
+    <div class="path-rail__vita" aria-hidden="true">
+      @for (node of nodes(); track node.id) {
+        <span
+          class="path-rail__vita-seg"
+          [class.path-rail__vita-seg--visited]="node.state === 'visited'"
+          [class.path-rail__vita-seg--active]="node.state === 'active'"
+          [class.path-rail__vita-seg--locked]="node.state === 'locked'"></span>
+      }
+    </div>
+
+    <!-- B: mapa RPG vertical + héroe pixel -->
+    <div class="path-rail__map" [ngStyle]="mapStyle()">
+      <div class="path-rail__terrain" aria-hidden="true"></div>
+      <div class="path-rail__trail" aria-hidden="true"></div>
+
+      <div class="path-rail__hero" aria-hidden="true">
+        <img [src]="'/' + assets.heroSprite" alt="" width="22" height="30" decoding="async" />
+      </div>
+
+      <div class="path-rail__nodes">
+        @for (node of nodes(); track node.id) {
+          <button
+            type="button"
+            class="path-rail__node"
+            [class.path-rail__node--visited]="node.state === 'visited'"
+            [class.path-rail__node--active]="node.state === 'active'"
+            [class.path-rail__node--locked]="node.state === 'locked'"
+            [class.path-rail__node--expanded]="expandedNodeId() === node.id"
+            [disabled]="node.state === 'locked'"
+            [attr.aria-current]="node.state === 'active' ? 'step' : null"
+            [attr.aria-label]="node.tooltip + ' — Paso ' + node.stepNumber"
+            [attr.title]="node.tooltip"
+            (click)="onNodeClick(node)">
+            <span class="path-rail__node-order" aria-hidden="true">{{ node.stepNumber }}</span>
+
+            @if (node.contentSensitive) {
+              <span class="path-rail__node-sensitive" aria-hidden="true" title="Contenido sensible">
+                <mat-icon>warning</mat-icon>
+              </span>
+            }
+
+            @if (node.state === 'visited') {
+              <span class="path-rail__node-stamp" aria-hidden="true">
+                <mat-icon>check</mat-icon>
+              </span>
+            }
+
+            <span
+              class="path-rail__node-sprite"
+              [style.--node-accent]="node.iconColor"
+              [class.path-rail__node-sprite--idle]="node.state === 'active'">
+              <mat-icon>{{ node.iconName }}</mat-icon>
+            </span>
+
+            <span class="path-rail__node-label">{{ node.shortLabel }}</span>
+
+            @if (node.state === 'locked') {
+              <span class="path-rail__node-fog" aria-hidden="true">
+                <mat-icon class="path-rail__node-lock">lock</mat-icon>
+              </span>
+            }
+          </button>
+
+          @if (node.stepNumber < nodes().length) {
+            <span
+              class="path-rail__connector"
+              [class.path-rail__connector--done]="node.state === 'visited' || node.state === 'active'"
+              aria-hidden="true"></span>
+          }
+        }
+      </div>
+    </div>
+  </div>
+
+  <p class="path-rail__caption" aria-live="polite">{{ caption() }}</p>
+</nav>

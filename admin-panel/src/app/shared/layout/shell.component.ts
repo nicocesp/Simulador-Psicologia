@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../../core/auth/auth.service';
 import { APP_BRAND } from '../../core/config/brand.config';
+import { isImmersiveRoute } from './shell-route.util';
 
 interface NavItem {
   label: string;
@@ -16,11 +17,6 @@ interface NavItem {
   route: string;
   caption: string;
   roles: string[];
-}
-
-/** Returns true when the given URL is an active simulation play route. */
-export function isGameRoute(url: string): boolean {
-  return /\/portal\/simulador\/\d+/.test(url);
 }
 
 @Component({
@@ -155,12 +151,12 @@ export function isGameRoute(url: string): boolean {
     }
     .portal-sidenav {
       width: 296px;
-      border-right: 2px solid rgba(75, 0, 181, 0.18);
+      border-right: 2px solid rgba(196, 181, 253, 0.35);
       border-radius: 0 20px 20px 0;
       background:
-        linear-gradient(180deg, #2a006b 0%, #4b00b5 42%, #3a0090 100%),
+        linear-gradient(180deg, var(--siep-deep, #1E1B4B) 0%, var(--siep-primary-dark, #4C1D95) 42%, #3B0764 100%),
         repeating-linear-gradient(0deg, transparent 0 17px, rgba(255, 255, 255, 0.04) 17px 18px);
-      box-shadow: 6px 0 0 rgba(42, 0, 107, 0.12);
+      box-shadow: 6px 0 0 rgba(76, 29, 149, 0.12);
       padding: 16px 12px;
       color: #fff;
     }
@@ -183,8 +179,8 @@ export function isGameRoute(url: string): boolean {
       padding: 6px;
       border-radius: 12px;
       background: rgba(255,255,255,.78);
-      border: 2px solid rgba(0, 72, 118, .14);
-      box-shadow: 3px 3px 0 rgba(0, 72, 118, .08);
+      border: 2px solid rgba(109, 40, 217, .14);
+      box-shadow: 3px 3px 0 rgba(109, 40, 217, .08);
     }
     .portal-brand strong,
     .portal-brand small { display: block; line-height: 1.12; }
@@ -215,9 +211,10 @@ export function isGameRoute(url: string): boolean {
     }
     .active-link {
       position: relative;
-      background: rgba(255, 255, 255, 0.18) !important;
-      border: 2px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.14);
+      background: rgba(237, 233, 254, 0.94) !important;
+      border: 2px solid rgba(196, 181, 253, 0.65) !important;
+      box-shadow: 4px 4px 0 rgba(76, 29, 149, 0.14);
+      color: var(--siep-deep, #1E1B4B) !important;
     }
     .active-link::before {
       content: '';
@@ -228,10 +225,10 @@ export function isGameRoute(url: string): boolean {
       height: 28px;
       transform: translateY(-50%);
       border-radius: 2px;
-      background: #fff;
+      background: var(--siep-primary, #6D28D9);
     }
     .active-link mat-icon {
-      color: #fff !important;
+      color: var(--siep-primary, #6D28D9) !important;
     }
     .sidebar-primary-action {
       display: flex;
@@ -243,8 +240,8 @@ export function isGameRoute(url: string): boolean {
       padding: 10px 14px;
       border: 2px solid rgba(255,255,255,.28);
       border-radius: 12px;
-      background: #fff;
-      color: #2a006b;
+      background: var(--siep-card, #FFFBF5);
+      color: var(--siep-primary-dark, #4C1D95);
       text-decoration: none;
       font-size: 0.88rem;
       font-weight: 800;
@@ -258,7 +255,7 @@ export function isGameRoute(url: string): boolean {
       outline-offset: 2px;
     }
     .sidebar-primary-action mat-icon {
-      color: #4b00b5;
+      color: var(--siep-primary, #6D28D9);
     }
     .portal-content { min-height: 100vh; }
     .siep-menu-trigger,
@@ -267,13 +264,13 @@ export function isGameRoute(url: string): boolean {
       flex: 0 0 auto;
       width: 48px;
       height: 48px;
-      border: 2px solid rgba(0, 72, 118, 0.28);
+      border: 2px solid rgba(109, 40, 217, 0.28);
       border-radius: 12px;
       cursor: pointer;
       background:
         linear-gradient(135deg, rgba(255,255,255,.96), rgba(226, 241, 250, .95)),
-        repeating-linear-gradient(90deg, transparent 0 9px, rgba(0, 72, 118, .06) 9px 10px);
-      box-shadow: 5px 5px 0 rgba(0, 82, 130, 0.12);
+        repeating-linear-gradient(90deg, transparent 0 9px, rgba(109, 40, 217, .06) 9px 10px);
+      box-shadow: 5px 5px 0 rgba(76, 29, 149, 0.12);
       transition: transform 180ms ease, opacity 180ms ease, visibility 180ms ease, box-shadow 180ms ease;
     }
     .siep-menu-trigger::after,
@@ -290,7 +287,7 @@ export function isGameRoute(url: string): boolean {
     .siep-menu-trigger:hover,
     .siep-close-trigger:hover {
       transform: translate(-1px, -1px);
-      box-shadow: 6px 6px 0 rgba(0, 82, 130, 0.14);
+      box-shadow: 6px 6px 0 rgba(76, 29, 149, 0.14);
     }
     .siep-menu-trigger.is-hidden {
       opacity: 0;
@@ -305,7 +302,7 @@ export function isGameRoute(url: string): boolean {
       width: 24px;
       height: 3px;
       border-radius: 0;
-      background: var(--siep-blue);
+      background: var(--siep-primary, #6D28D9);
       box-shadow: 2px 2px 0 rgba(119, 86, 167, .22);
       transform-origin: center;
     }
@@ -349,7 +346,7 @@ export function isGameRoute(url: string): boolean {
       left: -28%;
       width: 150%;
       height: 42%;
-      border: 2px solid rgba(0, 72, 118, .12);
+      border: 2px solid rgba(109, 40, 217, .12);
       transform: translateX(54%) rotate(-45deg);
       transform-origin: center;
       transition: transform 500ms cubic-bezier(.2, .78, .2, 1), opacity 260ms ease;
@@ -363,7 +360,7 @@ export function isGameRoute(url: string): boolean {
     .siep-mobile-nav__bg.middle {
       top: 28%;
       background:
-        linear-gradient(135deg, rgba(0, 82, 130, .96), rgba(119, 86, 167, .9)),
+        linear-gradient(135deg, rgba(76, 29, 149, .96), rgba(119, 86, 167, .9)),
         repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,255,255,.08) 13px 14px);
       opacity: .94;
       transform: translateX(64%) rotate(-45deg) scaleY(0);
@@ -395,8 +392,8 @@ export function isGameRoute(url: string): boolean {
       padding: 74px 18px 24px;
       background:
         linear-gradient(180deg, rgba(255,255,255,.9), rgba(235, 246, 251, .86)),
-        repeating-linear-gradient(0deg, transparent 0 16px, rgba(0, 72, 118, .045) 16px 17px);
-      border-left: 2px solid rgba(0, 72, 118, .18);
+        repeating-linear-gradient(0deg, transparent 0 16px, rgba(109, 40, 217, .045) 16px 17px);
+      border-left: 2px solid rgba(109, 40, 217, .18);
       opacity: 0;
       transform: translateX(18px);
       transition: opacity 240ms ease, transform 320ms ease;
@@ -414,10 +411,10 @@ export function isGameRoute(url: string): boolean {
       align-items: center;
       margin-bottom: 18px;
       padding: 14px;
-      border: 2px solid rgba(0, 72, 118, .16);
+      border: 2px solid rgba(109, 40, 217, .16);
       border-radius: 12px;
       background: rgba(255,255,255,.82);
-      box-shadow: 5px 5px 0 rgba(0, 82, 130, 0.12);
+      box-shadow: 5px 5px 0 rgba(76, 29, 149, 0.12);
     }
     .siep-mobile-nav__brand::before {
       content: '';
@@ -427,20 +424,20 @@ export function isGameRoute(url: string): boolean {
       width: 8px;
       height: 8px;
       background: #7756a7;
-      box-shadow: -12px 0 0 rgba(0, 118, 173, .45), 0 12px 0 rgba(0, 82, 130, .18);
+      box-shadow: -12px 0 0 rgba(0, 118, 173, .45), 0 12px 0 rgba(76, 29, 149, .18);
     }
     .siep-mobile-nav__logo {
       display: grid;
       place-items: center;
       width: 54px;
       height: 54px;
-      border: 2px solid rgba(0, 72, 118, .26);
+      border: 2px solid rgba(109, 40, 217, .26);
       border-radius: 10px;
       color: #fff;
       font-weight: 900;
       font-size: 1.45rem;
-      background: linear-gradient(135deg, var(--siep-blue), #7756a7);
-      box-shadow: 4px 4px 0 rgba(0, 82, 130, .16);
+      background: linear-gradient(135deg, var(--siep-primary, #6D28D9), var(--siep-primary-dark, #4C1D95));
+      box-shadow: 4px 4px 0 rgba(76, 29, 149, .16);
     }
     .siep-mobile-nav__brand strong,
     .siep-mobile-nav__brand span {
@@ -448,7 +445,7 @@ export function isGameRoute(url: string): boolean {
       line-height: 1.16;
     }
     .siep-mobile-nav__brand strong {
-      color: var(--siep-blue);
+      color: var(--siep-deep, #1E1B4B);
       font-size: 1.25rem;
       font-weight: 900;
     }
@@ -472,11 +469,11 @@ export function isGameRoute(url: string): boolean {
       align-items: center;
       min-height: 64px;
       padding: 10px 12px;
-      border: 2px solid rgba(0, 72, 118, .14);
+      border: 2px solid rgba(109, 40, 217, .14);
       border-radius: 10px;
       color: var(--psy-ink);
       background: rgba(255,255,255,.84);
-      box-shadow: 4px 4px 0 rgba(0, 82, 130, 0.09);
+      box-shadow: 4px 4px 0 rgba(76, 29, 149, 0.09);
       opacity: 0;
       transform: translateY(14px);
       transition: opacity 260ms ease, transform 260ms ease, border-color 160ms ease, background 160ms ease;
@@ -498,11 +495,11 @@ export function isGameRoute(url: string): boolean {
     }
     .siep-mobile-nav__links mat-icon {
       grid-area: icon;
-      color: var(--siep-blue);
+      color: var(--siep-deep, #1E1B4B);
     }
     .siep-mobile-nav__links span {
       grid-area: label;
-      color: var(--siep-blue);
+      color: var(--siep-deep, #1E1B4B);
       font-weight: 900;
       line-height: 1.1;
     }
@@ -518,7 +515,7 @@ export function isGameRoute(url: string): boolean {
     .siep-mobile-nav__links a.active {
       border-color: rgba(119, 86, 167, .35);
       background: rgba(240, 245, 251, .96);
-      box-shadow: 5px 5px 0 rgba(0, 82, 130, 0.12);
+      box-shadow: 5px 5px 0 rgba(76, 29, 149, 0.12);
     }
     .siep-mobile-nav__links a.active mat-icon,
     .siep-mobile-nav__links a.active span {
@@ -534,7 +531,7 @@ export function isGameRoute(url: string): boolean {
       padding: 12px 14px;
       border: 2px solid rgba(75, 0, 181, 0.24);
       border-radius: 10px;
-      background: linear-gradient(135deg, #4b00b5, #2a006b);
+      background: linear-gradient(135deg, var(--siep-primary, #6D28D9), var(--siep-deep, #1E1B4B));
       color: #fff;
       text-decoration: none;
       font-weight: 900;
@@ -570,12 +567,12 @@ export function isGameRoute(url: string): boolean {
       margin: 16px;
       padding: 10px 14px;
       border-radius: 18px;
-      border: 2px solid rgba(0, 72, 118, 0.12);
-      box-shadow: 4px 4px 0 rgba(0, 72, 118, 0.06);
+      border: 2px solid rgba(109, 40, 217, 0.12);
+      box-shadow: 4px 4px 0 rgba(109, 40, 217, 0.06);
     }
     .topbar-kicker {
       margin: 0;
-      color: var(--siep-blue-soft);
+      color: var(--siep-primary, #6D28D9);
       font-size: .72rem;
       font-weight: 800;
       letter-spacing: .12em;
@@ -583,7 +580,7 @@ export function isGameRoute(url: string): boolean {
     }
     .portal-topbar h1 {
       margin: 2px 0 0;
-      color: var(--siep-blue);
+      color: var(--siep-deep, #1E1B4B);
       font-size: 1.25rem;
       font-weight: 700;
       line-height: 1.2;
@@ -692,7 +689,7 @@ export class ShellComponent implements OnDestroy {
     this.routerSub = this.router.events
       .pipe(filter(e => e instanceof NavigationEnd))
       .subscribe((e: NavigationEnd) => {
-        const gameMode = isGameRoute(e.urlAfterRedirects);
+        const gameMode = isImmersiveRoute(e.urlAfterRedirects);
         this.inGameMode.set(gameMode);
         this.closeMenu();
         if (gameMode) {

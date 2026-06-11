@@ -11,7 +11,7 @@
       <div class="siep-login__card-row">
         @if (characterStageVisible()) {
           <div class="siep-login__hero">
-            <div class="siep-login__character-wrap">
+            <div class="siep-login__character-wrap pixel-character">
               <div
                 id="characterStage"
                 #characterStage
@@ -24,7 +24,7 @@
         }
 
         <article
-          class="siep-login__card"
+          class="siep-login__card login-card"
           [class.siep-login__card--art]="loginCardArtLoaded()"
         >
           <header class="siep-login__card-head">
@@ -105,36 +105,85 @@
             </button>
           </form>
 
-          <p class="siep-login__sso-divider" aria-hidden="true">o continúa con</p>
+          <p class="siep-login__role-divider" aria-hidden="true">o continúa como</p>
 
-          <div class="siep-login__sso" aria-label="Accesos SSO institucionales">
+          <div class="role-access-grid" role="group" aria-label="Accesos rápidos por rol">
             <button
-              class="siep-login__sso-btn siep-login__sso-btn--google"
               type="button"
-              aria-label="Continuar con Google"
-              (click)="onGoogleSso()"
+              class="role-access-card"
+              [class.role-access-card--active]="selectedQuickRole() === 'ADMIN'"
+              aria-label="Ingresar como administrador: Gestión del sistema"
+              (click)="loginAsAdmin()"
+              [disabled]="loading()"
             >
-              <span class="siep-login__sso-fallback">Google</span>
+              <span class="role-access-image-wrap">
+                @if (!roleImageFailed().ADMIN) {
+                  <img
+                    class="role-access-image"
+                    [src]="roleImages.admin"
+                    alt=""
+                    (error)="onRoleImageError('ADMIN')"
+                  />
+                } @else {
+                  <mat-icon class="role-access-icon-fallback" aria-hidden="true">{{ roleFallbackIcons.admin }}</mat-icon>
+                }
+              </span>
+              <span class="role-access-title">Admin</span>
+              <span class="role-access-description">Gestión del sistema</span>
             </button>
             <button
-              class="siep-login__sso-btn siep-login__sso-btn--microsoft"
               type="button"
-              aria-label="Continuar con Microsoft"
-              (click)="onMicrosoftSso()"
+              class="role-access-card"
+              [class.role-access-card--active]="selectedQuickRole() === 'PROFESOR'"
+              aria-label="Ingresar como profesor: Seguimiento académico"
+              (click)="loginAsProfesor()"
+              [disabled]="loading()"
             >
-              <span class="siep-login__sso-fallback">Microsoft</span>
+              <span class="role-access-image-wrap">
+                @if (!roleImageFailed().PROFESOR) {
+                  <img
+                    class="role-access-image"
+                    [src]="roleImages.profesor"
+                    alt=""
+                    (error)="onRoleImageError('PROFESOR')"
+                  />
+                } @else {
+                  <mat-icon class="role-access-icon-fallback" aria-hidden="true">{{ roleFallbackIcons.profesor }}</mat-icon>
+                }
+              </span>
+              <span class="role-access-title">Profesor</span>
+              <span class="role-access-description">Seguimiento académico</span>
+            </button>
+            <button
+              type="button"
+              class="role-access-card"
+              [class.role-access-card--active]="selectedQuickRole() === 'ESTUDIANTE'"
+              aria-label="Ingresar como estudiante: Entrenamiento psicosocial"
+              (click)="loginAsEstudiante()"
+              [disabled]="loading()"
+            >
+              <span class="role-access-image-wrap">
+                @if (!roleImageFailed().ESTUDIANTE) {
+                  <img
+                    class="role-access-image"
+                    [src]="roleImages.estudiante"
+                    alt=""
+                    (error)="onRoleImageError('ESTUDIANTE')"
+                  />
+                } @else {
+                  <mat-icon class="role-access-icon-fallback" aria-hidden="true">{{ roleFallbackIcons.estudiante }}</mat-icon>
+                }
+              </span>
+              <span class="role-access-title">Estudiante</span>
+              <span class="role-access-description">Entrenamiento psicosocial</span>
             </button>
           </div>
-
-          @if (ssoNotice()) {
-            <p class="siep-login__error" role="status">{{ ssoNotice() }}</p>
-          }
         </article>
       </div>
 
-      <aside class="siep-login__pedagogy" aria-label="Enfoque pedagógico">
+      <aside class="siep-login__pedagogy pedagogy-card" aria-label="Enfoque pedagógico">
         <div
-          class="siep-login__pedagogy-shell"
+          class="siep-login__pedagogy-shell pedagogy-card__shell"
           [class.siep-login__pedagogy-shell--art]="pedagogyPanelArtLoaded()"
         >
           <img
@@ -158,8 +207,8 @@
 
               <div class="siep-login__pedagogy-grid">
                 @for (pillar of pillars; track pillar.key) {
-                  <article class="siep-login__pillar">
-                    <span class="siep-login__pillar-icon" aria-hidden="true">
+                  <article class="siep-login__pillar siep-pedagogy-pillar">
+                    <span class="siep-login__pillar-icon siep-pedagogy-pillar__icon" aria-hidden="true">
                       @if (!pillar.iconMissing) {
                         <img
                           [src]="'/' + pillar.icon"

@@ -60,7 +60,7 @@ const PAD = 56;
           <svg [attr.width]="svgWidth()" [attr.height]="svgHeight()" class="dag-svg" role="img" aria-label="Grafo DAG del caso">
             <defs>
               <marker id="arrow-adequate" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                <polygon points="0 0, 10 3.5, 0 7" fill="#4fa3a5" />
+                <polygon points="0 0, 10 3.5, 0 7" fill="#2563EB" />
               </marker>
               <marker id="arrow-risky" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
                 <polygon points="0 0, 10 3.5, 0 7" fill="#a99bd6" />
@@ -199,10 +199,10 @@ const PAD = 56;
       height: 12px;
       border-radius: 50%;
     }
-    .legend-dot--start { background: #4fa3a5; }
-    .legend-dot--terminal { background: #4f7cac; }
-    .legend-dot--adequate { background: #8cbfa6; }
-    .legend-dot--risky { background: #a99bd6; }
+    .legend-dot--start { background: #2563EB; }
+    .legend-dot--terminal { background: var(--siep-info, #4338CA); }
+    .legend-dot--adequate { background: #2563EB; }
+    .legend-dot--risky { background: #D97706; }
     .legend-dot--prohibited { background: #c0392b; }
 
     .dag-graph-warnings {
@@ -265,12 +265,12 @@ const PAD = 56;
       transition: filter .15s, stroke .15s;
     }
     .dag-node--start .dag-node-rect {
-      fill: rgba(79,163,165,.1);
-      stroke: #4fa3a5;
+      fill: rgba(37,99,235,.1);
+      stroke: #2563EB;
     }
     .dag-node--terminal .dag-node-rect {
       fill: rgba(79,124,172,.1);
-      stroke: #4f7cac;
+      stroke: var(--siep-info, #4338CA);
     }
     .dag-node--selected .dag-node-rect {
       stroke: #2f5f8f;
@@ -530,8 +530,8 @@ export class DagEditorComponent implements OnChanges {
       const src = posMap.get(edge.sourceNodeId) ?? { x: 0, y: 0 };
       const tgt = posMap.get(edge.targetNodeId) ?? { x: 0, y: 0 };
       const color = edge.prohibitedConduct ? '#c0392b'
-        : edge.classification === 'ADEQUATE' ? '#4fa3a5'
-        : edge.classification === 'RISKY' ? '#a99bd6'
+        : edge.classification === 'ADEQUATE' ? '#2563EB'
+        : edge.classification === 'RISKY' ? '#D97706'
         : '#687a86';
       return {
         edge,

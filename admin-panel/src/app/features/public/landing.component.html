@@ -1,9 +1,6 @@
 <div class="landing">
   <header class="landing-nav" aria-label="Navegación pública">
     <a class="landing-nav__brand" href="#inicio" [attr.aria-label]="brand.formalName">
-      <span class="landing-nav__icon" aria-hidden="true">
-        <mat-icon>psychology</mat-icon>
-      </span>
       <span class="landing-nav__text">
         <strong>{{ brand.shortName }}</strong>
         <small>{{ brand.fullName }}</small>
@@ -34,9 +31,10 @@
 
   <main id="inicio">
     <section class="landing-hero" id="simulador" aria-labelledby="hero-title">
+      <app-siep-particle-layer density="medium" [interactive]="true" mode="background"></app-siep-particle-layer>
       <div class="landing-hero__glow" aria-hidden="true"></div>
       <div class="landing-wrap landing-hero__grid">
-        <div class="landing-hero__copy">
+        <div class="landing-hero__copy siep-fade-up">
           <h1 id="hero-title" class="landing-hero__title">
             Entrena decisiones <span class="landing-accent">psicosociales</span> antes de enfrentarte a casos reales
           </h1>
@@ -63,7 +61,7 @@
           </ul>
         </div>
 
-        <aside class="landing-preview-pixel" aria-label="Vista previa del simulador">
+        <aside class="landing-preview-pixel siep-scale-in" aria-label="Vista previa del simulador">
           <div class="landing-preview-pixel__head">
             <span class="landing-preview-pixel__badge">Caso activo</span>
             <h2>Violencia intrafamiliar</h2>
@@ -82,9 +80,7 @@
             <div class="landing-preview-pixel__info">
               @for (info of caseInfo; track info.label) {
                 <article class="landing-preview-pixel__info-card">
-                  <span class="landing-preview-pixel__info-icon" aria-hidden="true">
-                    <mat-icon>{{ info.icon }}</mat-icon>
-                  </span>
+                  <app-siep-icon-token [icon]="info.icon" variant="status" [label]="info.label"></app-siep-icon-token>
                   <div>
                     <span class="landing-preview-pixel__info-label">{{ info.label }}</span>
                     <p>{{ info.text }}</p>
@@ -117,10 +113,13 @@
         </div>
         <div class="landing-grid landing-grid--3">
           @for (trainingCase of trainingCases; track trainingCase.title) {
-            <article class="landing-case-card">
-              <span class="landing-case-card__icon" [style.background]="trainingCase.accent + '18'" [style.color]="trainingCase.accent">
-                <mat-icon>{{ trainingCase.icon }}</mat-icon>
-              </span>
+            <article class="landing-case-card siep-interactive-card siep-fade-up">
+              <app-siep-icon-token
+                [icon]="trainingCase.icon"
+                variant="case"
+                [accent]="trainingCase.accent"
+                [label]="trainingCase.title"
+              ></app-siep-icon-token>
               <h3>{{ trainingCase.title }}</h3>
               <p>{{ trainingCase.text }}</p>
               <span class="landing-chip" [style.--chip-color]="trainingCase.accent">{{ trainingCase.tag }}</span>
@@ -137,11 +136,14 @@
         </h2>
         <div class="landing-workflow">
           @for (step of workflow; track step.step; let last = $last) {
-            <article class="landing-workflow__step">
+            <article class="landing-workflow__step siep-fade-up">
               <span class="landing-workflow__num" [style.background]="step.accent">{{ step.step }}</span>
-              <span class="landing-workflow__icon" [style.background]="step.accent + '18'" [style.color]="step.accent">
-                <mat-icon>{{ step.icon }}</mat-icon>
-              </span>
+              <app-siep-icon-token
+                [icon]="step.icon"
+                variant="workflow"
+                [accent]="step.accent"
+                [label]="step.title"
+              ></app-siep-icon-token>
               <h3>{{ step.title }}</h3>
               <p>{{ step.text }}</p>
             </article>
@@ -160,10 +162,13 @@
         </h2>
         <div class="landing-grid landing-grid--3">
           @for (role of roles; track role.title) {
-            <article class="landing-role-card">
-              <span class="landing-role-card__icon" [style.background]="role.accent + '18'" [style.color]="role.accent">
-                <mat-icon>{{ role.icon }}</mat-icon>
-              </span>
+            <article class="landing-role-card siep-interactive-card">
+              <app-siep-icon-token
+                [icon]="role.icon"
+                variant="role"
+                [accent]="role.accent"
+                [label]="role.title"
+              ></app-siep-icon-token>
               <h3>{{ role.title }}</h3>
               <p>{{ role.text }}</p>
               <ul class="landing-role-card__features">
@@ -187,10 +192,12 @@
         </h2>
         <div class="landing-ethics">
           @for (item of ethicsItems; track item.title) {
-            <article class="landing-ethics__item">
-              <span class="landing-ethics__icon">
-                <mat-icon>{{ item.icon }}</mat-icon>
-              </span>
+            <article class="landing-ethics__item siep-fade-up">
+              <app-siep-icon-token
+                [icon]="item.icon"
+                variant="ethic"
+                [label]="item.title"
+              ></app-siep-icon-token>
               <h3>{{ item.title }}</h3>
               <p>{{ item.text }}</p>
             </article>
@@ -201,9 +208,6 @@
 
     <section class="landing-cta" aria-label="Llamado a la acción">
       <div class="landing-wrap landing-cta__inner">
-        <span class="landing-cta__icon" aria-hidden="true">
-          <mat-icon>psychology</mat-icon>
-        </span>
         <p class="landing-cta__text">
           Prepárate para intervenir con criterio, empatía y ética.<br />
           <strong>Practica hoy. Transforma mañana.</strong>

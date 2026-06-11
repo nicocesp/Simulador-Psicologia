@@ -56,7 +56,9 @@ import { ConfirmDialogComponent } from '../../shared/confirm/confirm-dialog.comp
 
       <div class="admin-grid">
         <mat-card>
-          <mat-card-content>
+          <mat-card-content
+            class="siep-hscroll-hint"
+            aria-label="Tabla de usuarios. Desliza horizontalmente para ver más columnas.">
             <table mat-table [dataSource]="users()" class="full-width">
               <ng-container matColumnDef="nombre">
                 <th mat-header-cell *matHeaderCellDef>Nombre</th>
@@ -174,16 +176,23 @@ import { ConfirmDialogComponent } from '../../shared/confirm/confirm-dialog.comp
     .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .page-title { margin: 0; color: var(--siep-blue); font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; letter-spacing: 0; }
     .admin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 16px; align-items: start; }
-    .full-width { width: 100%; }
+    .admin-grid > mat-card { min-width: 0; }
+    mat-card-content { min-width: 0; }
+    .admin-grid > mat-card:not(.form-card) mat-card-content { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .full-width { width: 100%; min-width: 680px; }
     .user-form { display: grid; gap: 12px; }
     .form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .state-message { margin: 0; padding: 12px 14px; border-radius: 12px; color: var(--psy-green-deep); background: rgba(66, 141, 101, .1); font-weight: 700; }
+    .state-message { margin: 0; padding: 12px 14px; border-radius: 12px; color: var(--psy-green-deep); background: var(--siep-adequate-soft); font-weight: 700; }
     .state-message--error { color: #8f2f3d; background: rgba(143, 47, 61, .1); }
     .empty-state { margin: 16px 0 0; color: var(--psy-muted); font-weight: 700; }
     @media (max-width: 920px) {
       .admin-grid { grid-template-columns: 1fr; }
       .page-header { display: grid; }
       .page-header .psy-button, .form-actions .psy-button { width: 100%; }
+    }
+    @media (max-width: 560px) {
+      .full-width { min-width: 560px; }
+      .form-actions { display: grid; }
     }
   `]
 })

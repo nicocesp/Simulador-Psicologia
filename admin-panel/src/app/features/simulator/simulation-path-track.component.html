@@ -1,0 +1,39 @@
+<nav
+  class="simulation-path siep-path-track"
+  [class.siep-path-track--column]="layout() === 'column'"
+  [class.siep-path-track--desktop-row]="layout() === 'row'"
+  [class.siep-path-track--stack-mobile]="stackMobile()"
+  aria-label="Camino de escenarios del simulador">
+  @for (node of nodes(); track node.id) {
+    <button
+      type="button"
+      class="siep-path-bubble siep-path-bubble--interactive"
+      [class.siep-path-bubble--visited]="node.state === 'visited'"
+      [class.siep-path-bubble--active]="node.state === 'active'"
+      [class.siep-path-bubble--locked]="node.state === 'locked'"
+      [class.siep-path-bubble--expanded]="expandedNodeId() === node.id"
+      [disabled]="node.state === 'locked'"
+      [attr.aria-current]="node.state === 'active' ? 'step' : null"
+      [attr.aria-expanded]="node.state === 'active' ? expandedNodeId() === node.id : null"
+      [attr.aria-label]="node.tooltip + ' — Paso ' + node.stepNumber"
+      [attr.title]="node.tooltip"
+      (click)="nodeSelect.emit(node.id)">
+      <span class="siep-path-bubble__order" aria-hidden="true">{{ node.stepNumber }}</span>
+      @if (node.contentSensitive) {
+        <span class="siep-path-bubble__sensitive" aria-hidden="true" [attr.title]="'Contenido sensible'">
+          <mat-icon>warning</mat-icon>
+        </span>
+      }
+      <span class="siep-path-bubble__icon" [style.color]="node.iconColor" [style.border-color]="node.iconColor">
+        <mat-icon>{{ node.iconName }}</mat-icon>
+      </span>
+      <span class="siep-path-bubble__label">{{ node.shortLabel }}</span>
+    </button>
+    @if (node.stepNumber < nodes().length) {
+      <div
+        class="siep-path-connector"
+        [class.siep-path-connector--done]="node.state === 'visited' || node.state === 'active'"
+        aria-hidden="true"></div>
+    }
+  }
+</nav>

@@ -3,7 +3,8 @@
     <p class="dashboard-loading-banner" aria-live="polite">{{ loadingMessage() }}</p>
   }
 
-  <header class="dashboard-hero pixel-panel">
+  <header class="dashboard-hero pixel-panel siep-soft-panel">
+    <app-siep-particle-layer density="low" mode="card"></app-siep-particle-layer>
     <div class="hero-copy">
       <p class="psy-eyebrow">
         @if (isAdmin()) { Administración · {{ brand.shortName }} }
@@ -63,11 +64,15 @@
   </header>
 
   <section class="metric-grid" [class.metric-grid--admin]="isAdmin() || isProfesor()" aria-label="Métricas de entrenamiento">
-    @for (metric of metrics(); track metric.label) {
-      <article class="pixel-stat-card pixel-card">
-        <div class="pixel-stat-card__icon" aria-hidden="true">
-          <mat-icon>{{ metric.icon }}</mat-icon>
-        </div>
+    @for (metric of metrics(); track metric.label + '-' + $index) {
+      <article class="pixel-stat-card pixel-card siep-interactive-card siep-scale-in">
+        <app-siep-icon-token
+          class="pixel-stat-card__icon"
+          [icon]="metric.icon"
+          variant="metric"
+          [accent]="tokenAccent(metric.badgeClass)"
+          [label]="metric.label"
+        ></app-siep-icon-token>
         @if (loading()) {
           <div class="psy-skeleton skeleton-value"></div>
           <div class="psy-skeleton skeleton-label"></div>
@@ -90,7 +95,7 @@
 
   @if (error()) {
     <aside class="dashboard-error pixel-panel" role="alert">
-      <div class="dashboard-error__icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></div>
+      <app-siep-icon-token icon="cloud_off" variant="warning" label="Error de conexion"></app-siep-icon-token>
       <div>
         <strong>No fue posible cargar la información</strong>
         <p>Revisa la conexión con el servidor e intenta recargar la página.</p>
@@ -116,7 +121,7 @@
         <article class="chart-card pixel-card"><div class="psy-skeleton chart-skeleton"></div></article>
       }
     } @else if (isAdmin()) {
-      <article class="chart-card pixel-card">
+      <article class="chart-card pixel-card siep-interactive-card">
         <header class="chart-card__head">
           <h2>Usuarios por rol</h2>
           <p>Distribución del registro académico</p>
@@ -138,7 +143,7 @@
         }
       </article>
 
-      <article class="chart-card pixel-card">
+      <article class="chart-card pixel-card siep-interactive-card">
         <header class="chart-card__head">
           <h2>Intentos por estado</h2>
           <p>Actividad reciente del sistema</p>
@@ -158,7 +163,7 @@
         }
       </article>
 
-      <article class="chart-card pixel-card">
+      <article class="chart-card pixel-card siep-interactive-card">
         <header class="chart-card__head">
           <h2>Simulaciones por día</h2>
           <p>Últimos registros recientes</p>
@@ -180,7 +185,7 @@
         }
       </article>
     } @else if (isProfesor()) {
-      <article class="chart-card pixel-card">
+      <article class="chart-card pixel-card siep-interactive-card">
         <header class="chart-card__head">
           <h2>Desempeño por estudiante</h2>
           <p>Promedio de puntaje en tus grupos</p>
@@ -202,7 +207,7 @@
         }
       </article>
 
-      <article class="chart-card pixel-card">
+      <article class="chart-card pixel-card siep-interactive-card">
         <header class="chart-card__head">
           <h2>Decisiones críticas por caso</h2>
           <p>Intentos que requieren revisión</p>
@@ -222,7 +227,7 @@
         }
       </article>
 
-      <article class="chart-card pixel-card">
+      <article class="chart-card pixel-card siep-interactive-card">
         <header class="chart-card__head">
           <h2>Avance del grupo</h2>
           <p>{{ professorGroupProgress().label }}</p>
@@ -246,7 +251,7 @@
         </div>
       </article>
     } @else {
-      <article class="chart-card pixel-card">
+      <article class="chart-card pixel-card siep-interactive-card">
         <header class="chart-card__head">
           <h2>Evolución de puntaje</h2>
           <p>Últimos intentos registrados</p>
@@ -268,7 +273,7 @@
         }
       </article>
 
-      <article class="chart-card pixel-card">
+      <article class="chart-card pixel-card siep-interactive-card">
         <header class="chart-card__head">
           <h2>Progreso de casos</h2>
           <p>Porcentaje de intentos completados</p>
@@ -288,7 +293,7 @@
         }
       </article>
 
-      <article class="chart-card pixel-card">
+      <article class="chart-card pixel-card siep-interactive-card">
         <header class="chart-card__head">
           <h2>Distribución de decisiones</h2>
           <p>Clasificación acumulada</p>
@@ -312,7 +317,12 @@
 
   @if (isAdmin()) {
     <section class="system-status pixel-panel" [class.system-status--ok]="systemStatus().ok" aria-label="Estado del sistema">
-      <div class="system-status__icon" aria-hidden="true"><mat-icon>{{ systemStatus().ok ? 'verified_user' : 'error_outline' }}</mat-icon></div>
+      <app-siep-icon-token
+        class="system-status__icon"
+        [icon]="systemStatus().ok ? 'verified_user' : 'error_outline'"
+        [variant]="systemStatus().ok ? 'success' : 'warning'"
+        [label]="systemStatus().label"
+      ></app-siep-icon-token>
       <div>
         <p class="pixel-section-title">Estado del sistema</p>
         <h2>{{ systemStatus().label }}</h2>
@@ -355,7 +365,12 @@
     </section>
   } @else if (!loading() && !error() && !isAdmin()) {
     <section class="dashboard-empty training-panel pixel-panel" aria-labelledby="training-empty-title">
-      <div class="dashboard-empty__icon" aria-hidden="true"><mat-icon>videogame_asset</mat-icon></div>
+      <app-siep-icon-token
+        class="dashboard-empty__icon"
+        icon="videogame_asset"
+        variant="empty"
+        label="Sin simulaciones activas"
+      ></app-siep-icon-token>
       <div>
         <h2 id="training-empty-title">
           @if (isEstudiante()) { Continuar simulación } @else { Continuar entrenamiento }
@@ -374,7 +389,7 @@
   }
 
   <div class="dashboard-grid">
-    <article class="pixel-card dashboard-panel" aria-labelledby="attempts-title">
+    <article class="pixel-card dashboard-panel siep-interactive-card" aria-labelledby="attempts-title">
       <header class="dashboard-panel__head">
         <div>
           <p class="psy-eyebrow">
@@ -399,7 +414,7 @@
           <p>Aún no hay intentos registrados.</p>
         </div>
       } @else {
-        <div class="table-wrap">
+        <div class="table-wrap siep-hscroll-hint" aria-label="Tabla de intentos. Desliza horizontalmente para ver más columnas.">
           <table mat-table [dataSource]="rows()" class="attempts-table">
             <ng-container matColumnDef="caso">
               <th mat-header-cell *matHeaderCellDef scope="col">Caso</th>
@@ -466,7 +481,13 @@
                   [class.learning-gap-card--orange]="brecha.color === 'orange'"
                   [class.learning-gap-card--blue]="brecha.color === 'blue'"
                 >
-                  <div class="learning-gap-card__icon" aria-hidden="true"><mat-icon>{{ brecha.icon }}</mat-icon></div>
+                  <app-siep-icon-token
+                    class="learning-gap-card__icon"
+                    [icon]="brecha.icon"
+                    [variant]="brecha.color === 'green' ? 'success' : brecha.color === 'orange' ? 'warning' : 'metric'"
+                    [accent]="tokenAccent(brecha.color)"
+                    [label]="brecha.titulo"
+                  ></app-siep-icon-token>
                   <div class="learning-gap-card__body">
                     <strong>{{ brecha.titulo }}</strong>
                     <p>{{ brecha.texto }}</p>

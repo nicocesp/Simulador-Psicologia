@@ -56,8 +56,8 @@ const GRID_SIZE = 16;
 const SNAP_THRESHOLD = 8;
 const OBJECT_COLORS: Record<string, string> = {
   PERSON: '#4f7cac',
-  OBJECT: '#4fa3a5',
-  PROP: '#4fa3a5',
+  OBJECT: '#4338CA',
+  PROP: '#6D28D9',
   TOOL: '#6a8e5e',
   TOOL_TARGET: '#6a8e5e',
   EXIT: '#a85064',
@@ -717,7 +717,7 @@ export class WorldEditorComponent implements OnInit, OnDestroy {
 
     // ─── Objects ────────────────────────────────────────────────────
     for (const obj of objects) {
-      const color = OBJECT_COLORS[obj.type] ?? '#4fa3a5';
+      const color = OBJECT_COLORS[obj.type] ?? '#6D28D9';
       const group = new Konva.Group({
         x: obj.x, y: obj.y,
         name: obj.key,
